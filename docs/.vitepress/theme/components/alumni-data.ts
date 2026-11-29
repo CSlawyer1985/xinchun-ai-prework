@@ -151,7 +151,6 @@ export const alumniCohorts: AlumniCohort[] = [
       { name: '陈国财', image: '/images/students/陈国财.jpg' },
       { name: '陈丽君', image: '/images/students/陈丽君.jpg' },
       { name: '陈律师', image: '/images/students/陈律师.jpg' },
-      { name: '程婷', image: '/images/students/程婷.jpg' },
       { name: '单嗣鑫', image: '/images/students/单嗣鑫.jpg' },
       { name: '邓建功', image: '/images/students/邓建功.jpg' },
       { name: '丁宇航', image: '/images/students/丁宇航.jpg' },
