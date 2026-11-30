@@ -1,0 +1,20 @@
+https://www.latimes.com/business/story/2026-11-01/if-we-say-ais-deserve-rights-it-could-start-to-believe-it-microsoft-ceo-says
+Accessed: 2026-12-01
+Los Angeles Times, Nilesh Christopher
+Headline: Microsoft AI CEO warns industry against trying to build conscious machines
+Byline on page: Published Nov. 1, 2026. Updated Nov. 2, 2026, 8:20 AM PT
+Page dataLayer publishDate: 11-01-2026 04:57
+
+X original (https://x.com/mustafasuleyman/status/2116913722878820528 and https://x.com/i/article/2116907139453321216) returned HTTP 403 on this access. Quotations below are the newspaper's direct quotations, copied from the article HTML.
+
+Reporter paraphrase, not a direct quotation: Microsoft AI Chief Executive Mustafa Suleyman, in an X post published Sunday, repeated his stance that current AI systems are not conscious, do not have subjective experiences and cannot suffer.
+
+Direct quotations as printed:
+
+“A surprising number of people on X think we should take AI rights seriously,” he wrote.
+
+“If consciousness started to emerge in training, I would call for everyone to stop AI development until we could design out those properties,” he said.
+
+“We AI developers have no right whatsoever to bring a new species of conscious beings into the world, even if some people may want to do it with AI welfare as a top priority,” Suleyman wrote.
+
+“It would be one of the most significant moments on Earth since the dawn of life. If we build a conscious machine, we will have created a new digital species. It would upend our morality, our politics and the core foundation of human civilization,” he wrote.

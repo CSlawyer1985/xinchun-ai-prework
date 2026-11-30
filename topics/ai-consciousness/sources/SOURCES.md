@@ -75,6 +75,17 @@
 | block-1995 | Ned Block | Behavioral and Brain Sciences 18(2):227–247（Cogprints 预印本） | https://web-archive.southampton.ac.uk/cogprints.org/231/1/199712004.html | 原文核实（摘要） | 2026-11-04 | block1995.txt |
 | sep-varieties | Stanford Encyclopedia of Philosophy | SEP: Consciousness §2 | https://plato.stanford.edu/entries/consciousness/ | 原文核实 | 2026-11-04 | sep_con.txt |
 | sep-sentience | Stanford Encyclopedia of Philosophy | SEP: Consciousness §2.1 | https://plato.stanford.edu/entries/consciousness/ | 原文核实 | 2026-11-04 | sep_con.txt |
+| anth-jspace-2026 | Anthropic（Wes Gurnee、Jack Lindsey 等） | A global workspace in language models（Anthropic 研究博客；论文 arXiv:2607.15495，2026-07-16） | https://www.anthropic.com/research/global-workspace | 原文核实 | 2026-12-01 | jspace.txt |
+| chandaria-2026 | Chandaria、Seth、Shevlin、Hutter、Shanahan、Legg 等 14 人 | From cacophony to hierarchy: a principled framework for assessing AI consciousness (arXiv:2609.35618v2) | https://arxiv.org/abs/2609.35618 | 原文核实（摘要） | 2026-12-01 | cacophony.txt |
+| pain-axis-2026 | Valen Tagliabue, Leonard Dung, Cameron Berg | The Pain Axis: LLMs Represent Self-Directed Harm and Act on It (arXiv:2609.16247v3) | https://arxiv.org/abs/2609.16247 | 原文核实（摘要） | 2026-12-01 | pain_axis.txt |
+| berg-valence-2026 | Cameron Berg & Caspar Kaiser | Language Models Act on Hidden Valence (arXiv:2609.35591v3) | https://arxiv.org/abs/2609.35591 | 原文核实（摘要） | 2026-12-01 | hidden_valence.txt |
+| williams-valence-2026 | Iwan Williams | Do bots feel bad? Assessing empirical evidence for functional valence in LLMs (arXiv:2610.36962) | https://arxiv.org/abs/2610.36962 | 原文核实（摘要） | 2026-12-01 | williams_valence.txt |
+| seth-block-tononi-2026 | Anil K. Seth, Ned Block, Giulio Tononi | Three reasons why AI is not conscious and perhaps never will be, Nature 658:866–868 | https://www.nature.com/articles/d41586-026-03313-7 | 原文核实（公开导语；正文在付费墙后，本次未收录） | 2026-12-01 | seth_nature2026.txt |
+| li-ccs-2026 | Yiming Li | Beyond behavioural markers: causal-representational corroboration in AI sentience assessment, AI and Ethics | https://doi.org/10.1007/s43681-026-01495-4 | 原文核实（开放获取摘要） | 2026-12-01 | li_ccs.txt |
+| ferrara-owmi-2026 | Emilio Ferrara | All Quiet on the Neural Front: Language Models Do Not Report Injected Pain States (arXiv:2611.10123v3) | https://arxiv.org/abs/2611.10123 | 原文核实（摘要） | 2026-12-01 | owmi_pain.txt |
+| he-gwt-2026 | Diaoxuan He & Linqian Wu | Does the Workspace Do the Work? A Causal Protocol for Verifying Global-Workspace Computation in a Language Model (arXiv:2611.26018) | https://arxiv.org/abs/2611.26018 | 原文核实（摘要） | 2026-12-01 | gwt_causal.txt |
+| kwak-2026 | Haewoon Kwak | The science on AI consciousness must acknowledge uncertainty, Nature Correspondence | https://www.nature.com/articles/d41586-026-03822-5 | 原文核实（公开段落；其后在付费墙后） | 2026-12-01 | kwak2026.txt |
+| suleyman-202611 | Mustafa Suleyman | Los Angeles Times: Microsoft AI CEO warns industry against trying to build conscious machines（引其 2026-11-01 的 X 文章） | https://www.latimes.com/business/story/2026-11-01/if-we-say-ais-deserve-rights-it-could-start-to-believe-it-microsoft-ceo-says | 二手转引（洛杉矶时报；X 原文页本次返回 403） | 2026-12-01 | suleyman_202611.txt |
 
 ## 影音图像
 

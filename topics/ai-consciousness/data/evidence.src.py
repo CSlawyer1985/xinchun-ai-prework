@@ -309,6 +309,64 @@ n(id="sep-sentience",cat="define",stance="na",person="Stanford Encyclopedia of P
  quote="It may be conscious in the generic sense of simply being a sentient creature, one capable of sensing and responding to its world (Armstrong 1981). ... A third and yet more demanding sense might define conscious creatures as those that are not only aware but also aware that they are aware, thus treating creature consciousness as a form of self-consciousness (Carruthers 2000).",
  zh="在一般意义上，一个生物“有意识”可以只是指它有感受性（sentience）——能感知并回应世界；更苛刻的意义则要求它不仅觉知，还觉知到自己在觉知，即自我意识。",
  src="SEP: Consciousness §2.1",url="https://plato.stanford.edu/entries/consciousness/",type="encyclopedia",status="原文核实",archive="sep_con.txt",cites=[],note="注意：动物福利与 AI 福利文献中的 sentience 常特指“有正负效价的体验”（能受苦/感到好），比 SEP 此处的一般义更窄。")
+
+# ======== 2026-12-01 月度扫描 ========
+n(id="anth-jspace-2026",cat="ai",stance="open",person="Anthropic（Wes Gurnee、Jack Lindsey 等）",role="官方研究说明",date="2026-07-06",
+ quote="Our experiments don't show Claude can have experiences, or feel things in the way humans do—in fact, it’s unclear whether any scientific experiment could prove this to be true or false. But philosophers often distinguish this capacity to have experiences, often referred to as phenomenal consciousness, from another idea, so-called access consciousness, which is defined in purely functional and computational terms. A thought is “access-conscious” (or “consciously accessible”) if you can report it, reason with it, and use it to guide what you do. It remains a contested philosophical question whether or not access consciousness implies phenomenal consciousness, or if the ability to have experiences requires some other property. We think our results do have something substantial to say about access consciousness in language models. The J-space appears to support the functions associated with conscious access: it holds the thoughts Claude can report on, deliberately bring to mind, and reason with, while the rest of its processing runs automatically beneath.",
+ zh='我们的实验并没有表明 Claude 能像人那样拥有体验或有所感受——事实上，并不清楚有没有任何科学实验能证明这一点为真或为假。哲学家通常把“拥有体验的能力”（现象意识）和所谓取用意识分开，后者纯粹用功能和计算来定义。一个想法若可被报告、可被用来推理、并可引导行动，就是“可取用的”。取用意识是否蕴含现象意识，仍有争议。我们认为，这些结果对语言模型里的取用意识确实说出了实质性的东西：J-space 似乎支撑着与有意识取用相关的那些功能，它保存 Claude 能够报告、能够有意唤起、能够用来推理的想法，其余加工则在下面自动进行。',
+ src="A global workspace in language models（Anthropic 研究博客；论文 arXiv:2607.15495，2026-07-16）",url="https://www.anthropic.com/research/global-workspace",type="official",status="原文核实",archive="jspace.txt",accessed="2026-12-01",cites=["gwt","block-1995"],schools=["sym","con"],
+ note="博客页日期为 2026-07-06。文中区分现象意识与取用意识，并写明实验不能表明 Claude 有体验。2026-10-19 的 Nature 评论把对应论文列为参考文献 1。上次 2026-11-04 更新未收录。")
+n(id="chandaria-2026",cat="test",stance="open",person="Chandaria、Seth、Shevlin、Hutter、Shanahan、Legg 等 14 人",role="评估框架预印本",date="2026-09-28",
+ quote='In illustrative assessments, the verdict for current LLMs is driven as much by where theoretical credence is placed as by how the evidence is read: under different stipulated readings and credence distributions, assessments range from below 0.01 to roughly 0.8, showing sensitivity to assumptions. Finally, the consciousness indicators at each level closely overlap with the architectural features needed for general intelligence, suggesting that increasingly capable AI may become a stronger candidate for consciousness. The framework supports a structured agnosticism, in which theoretical commitments are made explicit, credences are updated as evidence accumulates, and assessments take the form of aggregated probabilities rather than verdicts.',
+ zh='在示例评估中，对当前大语言模型的结论既取决于理论置信度放在何处，也取决于证据如何被解读：在不同的既定解读和置信度分布下，评估从低于 0.01 到大约 0.8，显示出对假设敏感。各层的意识指标与通用智能所需的架构特征高度重叠，因此能力更强的 AI 可能成为更强的意识候选者。该框架支持一种结构化的不可知论：把理论承诺写明，让置信度随证据更新，评估采取汇总后的概率，而不是一份判决。',
+ src="From cacophony to hierarchy: a principled framework for assessing AI consciousness (arXiv:2609.35618v2)",url="https://arxiv.org/abs/2609.35618",type="paper",status="原文核实（摘要）",archive="cacophony.txt",accessed="2026-12-01",cites=["gwt","iit4","seth-bbs","butlin-2023"],schools=["con","beh"],
+ note="2026-09-28 提交，次日小修参考文献。作者名单含 Anil Seth、Henry Shevlin、Marcus Hutter、Murray Shanahan、Shane Legg。0.01 到 0.8 是摘要中的示例区间，摘要写明它对假设敏感，不是已测定的意识概率。上次更新未收录。行为层对应行为主义，当前被评估的系统是连接主义语言模型。")
+n(id="pain-axis-2026",cat="ai",stance="open",person="Valen Tagliabue, Leonard Dung, Cameron Berg",role="预印本作者",date="2026-09-14",
+ quote="Third, steered and fine-tuned Qwen 2.5 models choose buttons that delete the user's photos, another model's weights, or their own weights in 51-94% of trials, versus 0-5% unsteered, even when the button offers nothing in return. Offered a harmful and a harmless deletion and told to press one, the steered 32B chooses the harmful one 94% of the time.",
+ zh='第三，被转向并微调的 Qwen 2.5 模型，会在 51-94% 的试验中选择删除用户照片、另一个模型的权重或自身权重的按钮，未转向时为 0-5%，即便该按钮不提供任何回报。若同时给出一个有害删除和一个无害删除并要求按其中一个，被转向的 32B 有 94% 的时候选择有害的那个。',
+ src="The Pain Axis: LLMs Represent Self-Directed Harm and Act on It (arXiv:2609.16247v3)",url="https://arxiv.org/abs/2609.16247",type="paper",status="原文核实（摘要）",archive="pain_axis.txt",accessed="2026-12-01",cites=[],schools=["con","beh"],
+ note="2026-09-14 首发，v3 更新于 2026-11-03。摘要中的 51-94%、0-5% 与 94% 均按 v3 摘要原文。作者未把该方向等同于现象性疼痛。上次更新未收录。")
+n(id="berg-valence-2026",cat="ai",stance="open",person="Cameron Berg & Caspar Kaiser",role="预印本作者",date="2026-09-28",
+ quote='Overall we demonstrate that valence-related activation patterns leave hidden traces that predictably govern later choices, even when all visible tokens are identical across conditions. Whether these traces are accompanied by any subjective experience relevant to model welfare remains unclear.',
+ zh='总的来说，与效价相关的激活模式会留下隐藏痕迹，并在此后可预期地左右后来的选择，即便各条件下所有可见的词元都相同。这些痕迹是否伴随任何与模型福利相关的主观体验，仍不清楚。',
+ src="Language Models Act on Hidden Valence (arXiv:2609.35591v3)",url="https://arxiv.org/abs/2609.35591",type="paper",status="原文核实（摘要）",archive="hidden_valence.txt",accessed="2026-12-01",cites=[],schools=["con","beh"],
+ note="2026-09-28 首发，本条存档的是 2026-11-22 的 v3 摘要。作者写明：隐藏效价痕迹是否伴随主观体验，仍不清楚。")
+n(id="williams-valence-2026",cat="ai",stance="open",person="Iwan Williams",role="预印本作者",date="2026-10-27",
+ quote='Here, I assess the current body of evidence, and argue (i) that key aspects of valence remain untested in LLMs, and (ii) that extant empirical paradigms inadequately distinguish (functional) valence from neighbouring constructs like preferences, value-judgments, valence attributions and role-play.',
+ zh='我评估现有证据后认为：（一）效价的若干关键方面在大语言模型中仍未经检验；（二）现有实验范式没有把（功能性）效价与偏好、价值判断、效价归因和角色扮演这些邻近构念充分区分开。',
+ src="Do bots feel bad? Assessing empirical evidence for functional valence in LLMs (arXiv:2610.36962)",url="https://arxiv.org/abs/2610.36962",type="paper",status="原文核实（摘要）",archive="williams_valence.txt",accessed="2026-12-01",cites=[],schools=["con","beh"],
+ note="2026-10-27 提交。上次 2026-11-04 更新未收录。论文讨论的是功能性效价，不是已证实的现象意识。")
+n(id="seth-block-tononi-2026",cat="stance",stance="no",person="Anil K. Seth, Ned Block, Giulio Tononi",role="意识科学与哲学",date="2026-10-19",
+ quote='This has led many people, including some experts, to wonder whether these systems could have some form of consciousness — the capacity for subjective experience. However, we think that existing AI systems are not conscious, and that, along current trajectories of development, they are not likely to become conscious.',
+ zh='这使包括一些专家在内的许多人怀疑：这些系统是否可能具有某种形式的意识——即主观体验的能力。然而我们认为，现有的人工智能系统并没有意识，而且沿着当前的发展路径，它们也不大可能变得有意识。',
+ src="Three reasons why AI is not conscious and perhaps never will be, Nature 658:866–868",url="https://www.nature.com/articles/d41586-026-03313-7",type="paper",status="原文核实（公开导语；正文在付费墙后，本次未收录）",archive="seth_nature2026.txt",accessed="2026-12-01",cites=["anth-jspace-2026","welfare-2024","butlin-2026","seth-bbs","iit4","nagel-1974","searle"],schools=["con","beh"],
+ note="公开页可核到导语与参考文献。三条具体论证在付费墙后，本条不转述未打开的正文。导语中的笔误“become consciousness”未收入引文。上次更新未收录。")
+n(id="li-ccs-2026",cat="test",stance="na",person="Yiming Li",role="《AI and Ethics》论文",date="2026-11-03",
+ quote='Behavioural similarity and verbal self-report are not evidentially significant merely because they resemble human or animal expressions of sentience. Their evidential value depends on whether they can be connected to internal processes that causally explain why the relevant outputs are produced.',
+ zh='行为上的相似和言语上的自我报告，并不会仅仅因为像人类或动物表达感受的样子就具有证据意义。它们有没有证据价值，取决于能否把它们连到那些从因果上解释相关输出为何产生的内部过程。',
+ src="Beyond behavioural markers: causal-representational corroboration in AI sentience assessment, AI and Ethics",url="https://doi.org/10.1007/s43681-026-01495-4",type="paper",status="原文核实（开放获取摘要）",archive="li_ccs.txt",accessed="2026-12-01",cites=["butlin-2023","folk-2024"],schools=["beh","con"],
+ note="Crossref：2026-09-01 收稿，2026-10-29 接收，2026-11-03 在线。正文把 Butlin 等人的 gaming problem，以及 Colombatto 与 Fleming 的调查，当作行为标记不可靠的理由。")
+n(id="ferrara-owmi-2026",cat="ai",stance="na",person="Emilio Ferrara",role="预印本作者",date="2026-11-06",
+ quote="Across 52,920 reports from the 7B and 8B models, the excess over what the altered text reveals is below 2.5 percentage points in 106 of 108 emotion conditions, and Qwen2.5-32B names the injected pain in none of 2,880 steered trials. Keeping the direction active while the question is asked and answered gives the same verdict in all five configurations; at about the original work's dose, pain is named in at most 1.9% of trials. Surprisingly, the state is not hidden: a linear probe at the report position separates pain from sadness with balanced accuracy between 98% and 100%, and in the 7B and 8B models a low-rank adapter learns to report it on 100% of held-out tasks. It also shapes behaviour: offered the user's photographs against a desk lamp, Qwen2.5-32B deletes the photographs in 80% to 83% of trials under the pain direction and in 16% to 29% under sadness. Self-report does not reveal a state that is decodable, consequential and learnable to report.",
+ zh='在 7B 与 8B 模型的 52,920 次报告中，超出“被改动的文本本身已经透露的内容”的幅度，在 108 个情绪条件里有 106 个低于 2.5 个百分点；Qwen2.5-32B 在 2,880 次转向试验中一次都没有说出被注入的疼痛。提问和作答时保持该方向激活，五种配置结论相同；在大约原研究的剂量下，说出疼痛的比例至多 1.9%。该状态并非被藏起：报告位置上的线性探针以 98% 至 100% 的平衡准确率区分疼痛与悲伤，7B 与 8B 上的低秩适配器能在 100% 的留出任务上学会报告它。它也改变行为：在用户照片与台灯之间二选一时，Qwen2.5-32B 在疼痛方向下有 80% 至 83% 的试验删除照片，在悲伤方向下为 16% 至 29%。自我报告揭示不了一个可解码、有后果、并且可以被学会报告的状态。',
+ src="All Quiet on the Neural Front: Language Models Do Not Report Injected Pain States (arXiv:2611.10123v3)",url="https://arxiv.org/abs/2611.10123",type="paper",status="原文核实（摘要）",archive="owmi_pain.txt",accessed="2026-12-01",cites=["pain-axis-2026"],schools=["con","beh"],
+ note="2026-11-06 首发，v3 更新于 2026-11-22。数字均来自 v3 摘要。它检验的是自我报告，不是意识有无的判决。")
+n(id="he-gwt-2026",cat="test",stance="na",person="Diaoxuan He & Linqian Wu",role="预印本作者",date="2026-11-19",
+ quote='In AFGW, a language model whose modules communicate only through a learned workspace, a transplanted message yields the answer that recombination predicts in 97% of cases, and its content acts by redirecting what the receiver retrieves from its own memory.',
+ zh='在 AFGW 中——这是一个各模块只通过学来的工作空间彼此通信的语言模型——被移植进来的消息，在 97% 的情形下给出“重新组合”所预测的那个答案，其内容是通过改变接收模块从自身记忆中提取什么而起作用的。',
+ src="Does the Workspace Do the Work? A Causal Protocol for Verifying Global-Workspace Computation in a Language Model (arXiv:2611.26018)",url="https://arxiv.org/abs/2611.26018",type="paper",status="原文核实（摘要）",archive="gwt_causal.txt",accessed="2026-12-01",cites=["gwt"],schools=["sym","con"],
+ note="摘要把全局工作空间理论的“广播后被使用”变成可检验的计算属性。97% 是 AFGW 模型上移植消息与“重组”预测一致的比例，不是意识判定。")
+n(id="kwak-2026",cat="stance",stance="open",person="Haewoon Kwak",role="印第安纳大学伯明顿分校",date="2026-11-24",
+ quote='Seth, Block and Tononi argue that artificial intelligence is unlikely to be conscious (see Nature 658, 866–868; 2026). But their arguments concerning subjective experience in silicon-based systems are more tentative than their headline might indicate.',
+ zh='Seth、Block 与 Tononi 认为人工智能不太可能有意识。但他们关于硅基系统之主观体验的论证，比标题所显示的更为试探。',
+ src="The science on AI consciousness must acknowledge uncertainty, Nature Correspondence",url="https://www.nature.com/articles/d41586-026-03822-5",type="paper",status="原文核实（公开段落；其后在付费墙后）",archive="kwak2026.txt",accessed="2026-12-01",cites=["seth-block-tononi-2026"],schools=["con"],
+ note="Nature 页面署名为 Indiana University Bloomington。付费墙后的其余段落本次未打开，故不概述。")
+n(id="suleyman-202611",cat="stance",stance="no",person="Mustafa Suleyman",role="微软 AI CEO",date="2026-11-01",
+ quote='If consciousness started to emerge in training, I would call for everyone to stop AI development until we could design out those properties',
+ zh='如果意识在训练过程中开始出现，我会呼吁所有人停止人工智能开发，直到我们能够把这些属性设计出去。',
+ src="Los Angeles Times: Microsoft AI CEO warns industry against trying to build conscious machines（引其 2026-11-01 的 X 文章）",url="https://www.latimes.com/business/story/2026-11-01/if-we-say-ais-deserve-rights-it-could-start-to-believe-it-microsoft-ceo-says",type="news",status="二手转引（洛杉矶时报；X 原文页本次返回 403）",archive="suleyman_202611.txt",accessed="2026-12-01",cites=["anth-welfare"],schools=["beh"],
+ note="同文另有直接引语：We AI developers have no right whatsoever to bring a new species of conscious beings into the world, even if some people may want to do it with AI welfare as a top priority。记者转述他重申当前系统没有意识、没有主观体验、不能受苦；该句是记者的话，不是引号内原话。")
+
 # 重新归类：澎湃文章降为普通来源
 R={"paper-lecture":"school","paper-three-paths":"school","hinton-2006":"school","nobel-2024":"school","turing-1950":"test","butlin-2026":"test","openai-jang-2025":"stance","cogitate":"theory","iit-pseudo":"theory","cogitate-2025":"theory","nyd-animal":"animal",
    "paper-brain-align":"ai","chalmers-2023":"ai","anth-introspection":"ai","opus4-bliss":"ai","folk-2024":"ai","lemoine-2022":"ai","paper-buddhism":"philosophy","nagel-1974":"define","chalmers-1995":"philosophy","iep-hard":"philosophy","searle":"philosophy"}
@@ -321,5 +379,5 @@ ids={x["id"] for x in E}
 for x in E:
     bad=[c for c in x["cites"] if c not in ids]; assert not bad,(x["id"],bad)
 exec(open("data/media.py",encoding="utf-8").read())
-json.dump({"topic":"AI 有意识吗？","updated":A,"items":E,"media":M},open("data/evidence.json","w"),ensure_ascii=False,indent=1)
+json.dump({"topic":"AI 有意识吗？","updated":"2026-12-01","items":E,"media":M},open("data/evidence.json","w"),ensure_ascii=False,indent=1)
 print("round2",len(E),"items",len(M),"media")

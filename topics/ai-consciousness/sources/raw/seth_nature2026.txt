@@ -1,0 +1,12 @@
+https://www.nature.com/articles/d41586-026-03313-7
+Accessed: 2026-12-01
+Nature Comment, 19 October 2026
+Authors: Anil K. Seth, Ned Block, Giulio Tononi
+Citation shown on page: Nature 658, 866–868 (2026); doi:10.1038/d41586-026-03313-7
+Standfirst: Large language models can mimic thought and feeling with uncanny skill. But evidence from neuroscience suggests that intelligence alone is not enough for subjective experience.
+
+Public opening paragraph (body after this paragraph is behind the access wall; not archived):
+
+Artificial-intelligence systems such as large language models (LLMs) can exhibit behaviour that seems strikingly intelligent. This has led many people, including some experts, to wonder whether these systems could have some form of consciousness — the capacity for subjective experience. However, we think that existing AI systems are not conscious, and that, along current trajectories of development, they are not likely to become conscious. Greater clarity about whether AI could become consciousness will be crucial as society grapples with the challenges posed by this increasingly powerful technology.
+
+References visible on the public page include Gurnee et al. arXiv:2607.15495 (2026); Long et al. arXiv:2411.00986 (2024); Butlin et al. Trends in Cognitive Sciences; Seth, Behavioral and Brain Sciences (2025); Albantakis et al. PLoS Computational Biology (2023); Nagel, Philosophical Review (1974); Searle in Schneider & Velmans (2017).
