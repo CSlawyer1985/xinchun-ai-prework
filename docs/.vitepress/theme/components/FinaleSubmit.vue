@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 
 const COHORTS = ['第一期', '第二期', '第三期', '第四期', '嘉宾与好友'] as const
@@ -34,6 +34,17 @@ const PROMPTS = [
   '想对 2026 年的四明山法师 AI 夜校和同行者说点什么？',
 ]
 
+// 防止手机微信端按住滑动时页面横向/橡皮筋漂浮
+onMounted(() => {
+  document.documentElement.classList.add('fs-lock-viewport')
+  document.body.classList.add('fs-lock-viewport')
+})
+
+onUnmounted(() => {
+  document.documentElement.classList.remove('fs-lock-viewport')
+  document.body.classList.remove('fs-lock-viewport')
+})
+
 async function handleSubmit() {
   errorMsg.value = ''
   const w = wish.value.trim()
@@ -66,6 +77,7 @@ async function handleSubmit() {
       return
     }
     submitted.value = data.item
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch {
     errorMsg.value = '网络连接不稳定，请稍后重试'
   } finally {
@@ -83,6 +95,7 @@ function resetForMore() {
 
 <template>
   <div class="fs-page">
+    <div class="fs-bg-fixed" aria-hidden="true"></div>
     <div class="fs-container">
       <header class="fs-header">
         <p class="fs-eyebrow">SIMING AI NIGHT SCHOOL · 2026</p>
@@ -93,7 +106,9 @@ function resetForMore() {
       <!-- 提交成功纪念卡 -->
       <section v-if="submitted" class="fs-ticket">
         <div class="fs-ticket-top">
-          <span class="fs-ticket-lantern">✦</span>
+          <div class="fs-ticket-lantern-wrap" aria-hidden="true">
+            <span class="fs-ticket-lantern">✦</span>
+          </div>
           <p class="fs-ticket-seq">你已点亮第 <strong>{{ submitted.seq }}</strong> 盏四明山夜灯</p>
         </div>
 
@@ -202,23 +217,60 @@ function resetForMore() {
   </div>
 </template>
 
+<style>
+/* 页面级防微信端按住拖动漂浮 */
+html.fs-lock-viewport,
+body.fs-lock-viewport {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+  overscroll-behavior: none !important;
+  background-color: #010409 !important;
+  -webkit-overflow-scrolling: touch;
+}
+</style>
+
 <style scoped>
 .fs-page {
-  min-height: 100vh;
-  background: radial-gradient(circle at 20% 0%, #152540 0%, #070d18 52%, #010409 100%);
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: none;
   color: #edf2f7;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  padding: 28px 18px 48px;
+  padding: 28px 16px 48px;
+  box-sizing: border-box;
+}
+
+.fs-bg-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 0%, #152540 0%, #070d18 52%, #010409 100%);
 }
 
 .fs-container {
+  position: relative;
+  z-index: 1;
   max-width: 520px;
   margin: 0 auto;
 }
 
 .fs-header {
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
+  animation: fsFadeUp 0.55s ease both;
+}
+
+@keyframes fsFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .fs-eyebrow {
@@ -246,10 +298,11 @@ function resetForMore() {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: rgba(12, 22, 38, 0.85);
+  background: rgba(12, 22, 38, 0.88);
   border: 1px solid rgba(226, 192, 120, 0.24);
   border-radius: 20px;
-  padding: 22px 18px;
+  padding: 22px 16px;
+  animation: fsFadeUp 0.65s ease 0.06s both;
 }
 
 .fs-field {
@@ -292,6 +345,7 @@ function resetForMore() {
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .fs-cohort-btn.active {
@@ -310,18 +364,21 @@ function resetForMore() {
   cursor: pointer;
 }
 
+/* 16px 防止 iOS 微信聚焦自动缩放导致页面漂移 */
 .fs-input,
 .fs-textarea {
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
   border: 1px solid rgba(154, 178, 212, 0.25);
-  background: rgba(5, 11, 22, 0.9);
+  background: rgba(5, 11, 22, 0.92);
   color: #faf8f4;
   padding: 12px 14px;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
   font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .fs-input:focus,
@@ -370,6 +427,8 @@ function resetForMore() {
 }
 
 .fs-submit-btn {
+  position: relative;
+  overflow: hidden;
   border: none;
   border-radius: 14px;
   padding: 14px 20px;
@@ -379,6 +438,24 @@ function resetForMore() {
   font-weight: 700;
   cursor: pointer;
   letter-spacing: 0.04em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fs-submit-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  animation: fsBtnSheen 4s ease-in-out infinite;
+}
+
+@keyframes fsBtnSheen {
+  0%, 70% { left: -75%; }
+  100% { left: 135%; }
 }
 
 .fs-submit-btn:disabled {
@@ -392,17 +469,36 @@ function resetForMore() {
   flex-direction: column;
   gap: 18px;
   text-align: center;
+  animation: fsFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .fs-ticket-top {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.fs-ticket-lantern-wrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(226, 192, 120, 0.28), transparent 72%);
+  border: 1px solid rgba(226, 192, 120, 0.5);
+  animation: fsTicketPop 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fsTicketPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .fs-ticket-lantern {
-  font-size: 36px;
+  font-size: 28px;
   color: #e2c078;
   text-shadow: 0 0 22px rgba(226, 192, 120, 0.65);
 }

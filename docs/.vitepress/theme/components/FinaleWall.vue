@@ -34,6 +34,10 @@ const selectedItem = ref<StoryItem | null>(null)
 const loading = ref(true)
 const errorMsg = ref('')
 
+// 星空夜灯粒子 Canvas
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+let animFrameId: number | null = null
+
 // BGM 校歌控制
 const audioRef = ref<HTMLAudioElement | null>(null)
 const isPlaying = ref(false)
@@ -62,13 +66,21 @@ const filteredItems = computed(() => {
   return items.value.filter((it) => it.cohort === activeCohort.value)
 })
 
-const streamLanes = computed(() => {
-  const lanes: StoryItem[][] = [[], [], [], []]
+// 真正的独立弹幕调度：每条留言只渲染 1 次，永不克隆重复
+const DANMAKU_LANES = 5
+const danmakuItems = computed(() => {
   const src = filteredItems.value
-  src.forEach((it, idx) => {
-    lanes[idx % 4].push(it)
+  const totalCount = src.length
+  return src.map((it, idx) => {
+    const lane = idx % DANMAKU_LANES
+    const posInLane = Math.floor(idx / DANMAKU_LANES)
+    // 每条穿越屏幕耗时 11–14.5 秒，轻快且清晰可读
+    const duration = 11.5 + (lane % 3) * 1.35 + (it.wish.length > 45 ? 1.8 : 0)
+    // 同轨道内的多条错峰发车，不同轨道也错峰，避免重叠
+    const gap = Math.max(3.6, duration / Math.max(1, Math.ceil(totalCount / DANMAKU_LANES)))
+    const delay = posInLane * gap + lane * 1.15
+    return { item: it, lane, duration, delay }
   })
-  return lanes
 })
 
 function formatTime(ts: number) {
@@ -108,12 +120,80 @@ async function fetchStories(initial = false) {
     list.forEach((it) => seenIds.add(it.id))
     items.value = list
     errorMsg.value = ''
-  } catch (err) {
+  } catch {
     if (initial) errorMsg.value = '暂时无法连接记忆墙服务，稍后自动重试…'
   } finally {
     loading.value = false
   }
 }
+
+function initStarfield() {
+  const canvas = canvasRef.value
+  if (!canvas) return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  let w = (canvas.width = window.innerWidth)
+  let h = (canvas.height = window.innerHeight)
+
+  const onResize = () => {
+    w = canvas.width = window.innerWidth
+    h = canvas.height = window.innerHeight
+  }
+  window.addEventListener('resize', onResize)
+
+  // 48 颗缓慢上升的暖金夜灯光点 + 静谧微星
+  const particles = Array.from({ length: 48 }, (_, i) => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: i < 16 ? 1.6 + Math.random() * 1.8 : 0.7 + Math.random() * 1.1,
+    vy: i < 16 ? -(0.18 + Math.random() * 0.28) : -(0.04 + Math.random() * 0.08),
+    vx: (Math.random() - 0.5) * 0.16,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.012 + Math.random() * 0.02,
+    warm: i < 20,
+  }))
+
+  const render = () => {
+    ctx.clearRect(0, 0, w, h)
+    for (const p of particles) {
+      p.x += p.vx
+      p.y += p.vy
+      p.phase += p.speed
+      if (p.y < -12) {
+        p.y = h + 12
+        p.x = Math.random() * w
+      }
+      if (p.x < -12) p.x = w + 12
+      if (p.x > w + 12) p.x = -12
+
+      const alpha = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(p.phase))
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+      ctx.fillStyle = p.warm
+        ? `rgba(235, 202, 128, ${alpha.toFixed(3)})`
+        : `rgba(165, 198, 245, ${(alpha * 0.75).toFixed(3)})`
+      ctx.fill()
+
+      if (p.warm && p.r > 2) {
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(226, 192, 120, ${(alpha * 0.12).toFixed(3)})`
+        ctx.fill()
+      }
+    }
+    animFrameId = window.requestAnimationFrame(render)
+  }
+
+  render()
+  return () => {
+    window.removeEventListener('resize', onResize)
+    if (animFrameId !== null) window.cancelAnimationFrame(animFrameId)
+  }
+}
+
+let cleanupStars: (() => void) | undefined
 
 function toggleMusic() {
   const el = audioRef.value
@@ -161,7 +241,6 @@ async function loginAdmin() {
     })
     if (!res.ok) throw new Error('口令无效')
     const data = await res.json()
-    // 进一步验证导出接口以确保口令有效
     const check = await fetch(`${API_BASE}/export?format=json`, {
       headers: { 'X-Admin-Token': tok },
     })
@@ -226,12 +305,14 @@ onMounted(() => {
     adminAuthed.value = true
   }
   fetchStories(true)
+  cleanupStars = initStarfield()
   pollTimer = window.setInterval(() => fetchStories(false), 3000)
   document.addEventListener('fullscreenchange', onFullscreenChange)
 })
 
 onUnmounted(() => {
   if (pollTimer !== null) window.clearInterval(pollTimer)
+  cleanupStars?.()
   document.removeEventListener('fullscreenchange', onFullscreenChange)
 })
 </script>
@@ -239,6 +320,7 @@ onUnmounted(() => {
 <template>
   <div class="fw-stage">
     <div class="fw-bg-glow" aria-hidden="true"></div>
+    <canvas ref="canvasRef" class="fw-stars" aria-hidden="true"></canvas>
     <audio ref="audioRef" :src="withBase('/anthem.mp3')" loop preload="none" />
 
     <!-- 顶栏 -->
@@ -250,6 +332,7 @@ onUnmounted(() => {
 
       <div class="fw-stats">
         <div class="fw-counter">
+          <span class="fw-live-dot" aria-hidden="true"></span>
           <span class="fw-counter-num">{{ total }}</span>
           <span class="fw-counter-label">盏夜灯已点亮 · 覆盖 {{ activeCohortCount }} 个群组</span>
         </div>
@@ -280,6 +363,7 @@ onUnmounted(() => {
     <!-- 主舞台 -->
     <main class="fw-main">
       <div v-if="loading" class="fw-empty">
+        <div class="fw-lantern-pulse" aria-hidden="true"><span>✦</span></div>
         <p class="fw-empty-title">正在点亮四明山夜空…</p>
       </div>
 
@@ -288,7 +372,7 @@ onUnmounted(() => {
       </div>
 
       <div v-else-if="filteredItems.length === 0" class="fw-empty">
-        <div class="fw-lantern-icon" aria-hidden="true">✦</div>
+        <div class="fw-lantern-pulse" aria-hidden="true"><span>✦</span></div>
         <p class="fw-empty-title">夜色已起，等待第一盏夜灯亮起</p>
         <p class="fw-empty-sub">
           微信扫描右下角二维码，写下你与四明山法师 AI 夜校的故事与寄语
@@ -296,11 +380,18 @@ onUnmounted(() => {
       </div>
 
       <!-- 视图一：夜灯卡片墙 -->
-      <section v-else-if="viewMode === 'wall'" class="fw-grid" aria-live="polite">
+      <TransitionGroup
+        v-else-if="viewMode === 'wall'"
+        name="fw-card-list"
+        tag="section"
+        class="fw-grid"
+        aria-live="polite"
+      >
         <article
-          v-for="it in filteredItems"
+          v-for="(it, idx) in filteredItems"
           :key="it.id"
           class="fw-card"
+          :style="{ '--stagger': `${Math.min(idx, 12) * 55}ms` }"
           :class="{
             'fw-card--pinned': it.pinned,
             'fw-card--fresh': freshIds.has(it.id),
@@ -326,29 +417,32 @@ onUnmounted(() => {
             <span class="fw-time">{{ formatTime(it.createdAt) }}</span>
           </footer>
         </article>
-      </section>
+      </TransitionGroup>
 
-      <!-- 视图二：星空弹幕流 -->
+      <!-- 视图二：独立星空弹幕流（单条独立飞过，永不克隆重复） -->
       <section v-else class="fw-stream" aria-live="polite">
         <div
-          v-for="(lane, laneIdx) in streamLanes"
+          v-for="laneIdx in DANMAKU_LANES"
           :key="laneIdx"
           class="fw-lane"
-          :style="{ '--lane-duration': `${34 + laneIdx * 7}s` }"
         >
-          <div class="fw-lane-track" v-if="lane.length">
-            <div v-for="copy in 2" :key="copy" class="fw-lane-group">
-              <div
-                v-for="it in lane"
-                :key="`${copy}-${it.id}`"
-                class="fw-danmaku"
-                :class="{ 'fw-danmaku--pinned': it.pinned }"
-              >
-                <span class="fw-badge">{{ it.cohort }}</span>
-                <span class="fw-danmaku-wish">{{ it.wish }}</span>
-                <span class="fw-danmaku-author">—— {{ it.anonymous ? '匿名同行者' : it.name }}</span>
-              </div>
-            </div>
+          <div
+            v-for="entry in danmakuItems.filter((e) => e.lane === laneIdx - 1)"
+            :key="entry.item.id"
+            class="fw-danmaku"
+            :class="{
+              'fw-danmaku--pinned': entry.item.pinned,
+              'fw-danmaku--fresh': freshIds.has(entry.item.id)
+            }"
+            :style="{
+              '--fly-duration': `${entry.duration}s`,
+              '--fly-delay': `${entry.delay}s`
+            }"
+            @click="entry.item.story ? (selectedItem = entry.item) : null"
+          >
+            <span class="fw-badge">{{ entry.item.cohort }}</span>
+            <span class="fw-danmaku-wish">{{ entry.item.wish }}</span>
+            <span class="fw-danmaku-author">—— {{ entry.item.anonymous ? '匿名同行者' : entry.item.name }}</span>
           </div>
         </div>
       </section>
@@ -483,17 +577,34 @@ onUnmounted(() => {
   background: radial-gradient(circle at 18% 12%, #13223b 0%, #070d18 46%, #010409 100%);
   color: #edf2f7;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  padding: 28px 36px 92px;
+  padding: 28px 36px 96px;
   overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 .fw-bg-glow {
   position: fixed;
-  inset: 0;
+  inset: -10%;
   pointer-events: none;
   background:
-    radial-gradient(640px circle at 82% 88%, rgba(226, 192, 120, 0.08), transparent 65%),
-    radial-gradient(520px circle at 12% 20%, rgba(92, 138, 214, 0.09), transparent 60%);
+    radial-gradient(680px circle at 82% 85%, rgba(226, 192, 120, 0.11), transparent 65%),
+    radial-gradient(580px circle at 14% 22%, rgba(84, 132, 214, 0.12), transparent 62%),
+    radial-gradient(460px circle at 52% 48%, rgba(226, 192, 120, 0.05), transparent 60%);
+  animation: fwAurora 16s ease-in-out infinite alternate;
+}
+
+@keyframes fwAurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+  100% { transform: translate3d(-2%, 2%, 0) scale(1.06); opacity: 1; }
+}
+
+.fw-stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .fw-header {
@@ -514,7 +625,7 @@ onUnmounted(() => {
   font-size: 12px;
   letter-spacing: 0.22em;
   color: #e2c078;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .fw-title {
@@ -522,7 +633,17 @@ onUnmounted(() => {
   font-size: clamp(26px, 3.2vw, 40px);
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #faf8f4;
+  background: linear-gradient(120deg, #faf8f4 20%, #f1d798 52%, #faf8f4 84%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fwShimmer 8s linear infinite;
+}
+
+@keyframes fwShimmer {
+  from { background-position: 0% center; }
+  to { background-position: 220% center; }
 }
 
 .fw-stats {
@@ -534,8 +655,22 @@ onUnmounted(() => {
 
 .fw-counter {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
+}
+
+.fw-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e2c078;
+  box-shadow: 0 0 12px rgba(226, 192, 120, 0.9);
+  animation: fwLivePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes fwLivePulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.4); opacity: 0.45; }
 }
 
 .fw-counter-num {
@@ -565,7 +700,7 @@ onUnmounted(() => {
   border-radius: 999px;
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.22s ease;
 }
 
 .fw-pill small {
@@ -576,8 +711,9 @@ onUnmounted(() => {
 .fw-pill.active,
 .fw-pill:hover {
   border-color: #e2c078;
-  background: rgba(226, 192, 120, 0.16);
+  background: rgba(226, 192, 120, 0.18);
   color: #faf8f4;
+  transform: translateY(-1px);
 }
 
 .fw-main {
@@ -586,19 +722,47 @@ onUnmounted(() => {
 }
 
 .fw-empty {
-  min-height: 52vh;
+  min-height: 54vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
+  gap: 14px;
 }
 
-.fw-lantern-icon {
-  font-size: 42px;
-  color: #e2c078;
-  text-shadow: 0 0 24px rgba(226, 192, 120, 0.55);
+.fw-lantern-pulse {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(226, 192, 120, 0.24), rgba(226, 192, 120, 0.02));
+  border: 1px solid rgba(226, 192, 120, 0.45);
+  color: #f3d58d;
+  font-size: 30px;
+  animation: fwLanternFloat 3.6s ease-in-out infinite;
+}
+
+.fw-lantern-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 192, 120, 0.3);
+  animation: fwRingExpand 2.8s ease-out infinite;
+}
+
+@keyframes fwLanternFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes fwRingExpand {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  100% { transform: scale(1.45); opacity: 0; }
 }
 
 .fw-empty-title {
@@ -629,35 +793,52 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 12px;
   backdrop-filter: blur(8px);
+  animation: fwCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--stagger, 0ms);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@keyframes fwCardRise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.fw-card-list-move {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fw-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(226, 192, 120, 0.48);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .fw-card--clickable {
   cursor: pointer;
 }
 
-.fw-card--clickable:hover {
-  transform: translateY(-2px);
-  border-color: rgba(226, 192, 120, 0.55);
+.fw-card--pinned {
+  border-color: rgba(226, 192, 120, 0.72);
+  background: linear-gradient(155deg, rgba(30, 38, 56, 0.94), rgba(14, 22, 36, 0.92));
+  animation: fwCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, fwPinnedBreath 4.2s ease-in-out infinite;
 }
 
-.fw-card--pinned {
-  border-color: rgba(226, 192, 120, 0.7);
-  background: linear-gradient(155deg, rgba(28, 36, 54, 0.94), rgba(14, 22, 36, 0.92));
-  box-shadow: 0 0 28px rgba(226, 192, 120, 0.14);
+@keyframes fwPinnedBreath {
+  0%, 100% { box-shadow: 0 0 22px rgba(226, 192, 120, 0.15); }
+  50% { box-shadow: 0 0 34px rgba(226, 192, 120, 0.32); }
 }
 
 .fw-card--fresh {
-  animation: fwPopIn 0.8s ease, fwGlow 6s ease;
+  animation: fwPopIn 0.75s cubic-bezier(0.16, 1, 0.3, 1), fwGlow 6s ease;
 }
 
 @keyframes fwPopIn {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  from { opacity: 0; transform: translateY(22px) scale(0.95); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes fwGlow {
-  0%, 35% { border-color: #f3d58d; box-shadow: 0 0 36px rgba(226, 192, 120, 0.38); }
+  0%, 35% { border-color: #f3d58d; box-shadow: 0 0 38px rgba(226, 192, 120, 0.45); }
   100% { border-color: rgba(154, 178, 212, 0.18); box-shadow: none; }
 }
 
@@ -725,52 +906,63 @@ onUnmounted(() => {
   color: #d6e1f0;
 }
 
-/* 弹幕流 */
+/* 独立星空弹幕流：无克隆、不重复、速度轻快 */
 .fw-stream {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 24px 0;
+  gap: 20px;
+  padding: 28px 0 40px;
   overflow: hidden;
+  min-height: 58vh;
 }
 
 .fw-lane {
-  overflow: hidden;
+  position: relative;
+  height: 56px;
   width: 100%;
-}
-
-.fw-lane-track {
-  display: flex;
-  width: max-content;
-  animation: fwScroll var(--lane-duration, 38s) linear infinite;
-}
-
-.fw-lane-group {
-  display: flex;
-  gap: 18px;
-  padding-right: 18px;
-}
-
-@keyframes fwScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  overflow: visible;
 }
 
 .fw-danmaku {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px;
+  padding: 11px 20px;
   border-radius: 999px;
-  background: rgba(14, 24, 42, 0.86);
-  border: 1px solid rgba(226, 192, 120, 0.25);
+  background: rgba(14, 24, 42, 0.88);
+  border: 1px solid rgba(226, 192, 120, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   white-space: nowrap;
   font-size: 16px;
+  will-change: transform;
+  transform: translate3d(105vw, 0, 0);
+  animation: fwFly var(--fly-duration, 12s) linear var(--fly-delay, 0s) infinite;
+}
+
+.fw-danmaku:hover {
+  animation-play-state: paused;
+  border-color: #e2c078;
+  z-index: 10;
+}
+
+@keyframes fwFly {
+  0% { transform: translate3d(102vw, 0, 0); }
+  100% { transform: translate3d(calc(-100% - 8vw), 0, 0); }
 }
 
 .fw-danmaku--pinned {
   border-color: #e2c078;
-  background: rgba(34, 42, 60, 0.94);
+  background: linear-gradient(135deg, rgba(36, 44, 64, 0.95), rgba(18, 28, 46, 0.95));
+  box-shadow: 0 0 22px rgba(226, 192, 120, 0.26);
+}
+
+.fw-danmaku--fresh {
+  border-color: #f3d58d;
+  box-shadow: 0 0 28px rgba(226, 192, 120, 0.45);
 }
 
 .fw-danmaku-author {
@@ -795,8 +987,8 @@ onUnmounted(() => {
 
 .fw-qr-close {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: 4px;
+  right: 10px;
   background: transparent;
   border: none;
   color: #8ea1bc;
@@ -861,10 +1053,12 @@ onUnmounted(() => {
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .fw-ctrl-btn:hover {
   border-color: #e2c078;
+  background: rgba(226, 192, 120, 0.14);
 }
 
 .fw-ctrl-btn--subtle {
@@ -951,7 +1145,7 @@ onUnmounted(() => {
   border: 1px solid rgba(154, 178, 212, 0.3);
   background: #070e1b;
   color: #faf8f4;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fw-primary-btn {
