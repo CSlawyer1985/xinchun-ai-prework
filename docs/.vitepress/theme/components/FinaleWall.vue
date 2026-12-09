@@ -706,10 +706,10 @@ onUnmounted(() => {
         fill="url(#fwMtnNear)"
       />
 
-      <!-- 2026 四期登山光路（四座灯塔节点） -->
+      <!-- 2026 四期登山光路（四座灯塔节点，避开左下控台与右下二维码） -->
       <path
         class="fw-trail"
-        d="M120,275 C270,260 350,224 475,212 C620,198 730,178 860,166 C1000,152 1120,148 1245,134"
+        d="M150,248 C300,234 400,206 530,192 C670,178 780,160 890,148 C990,138 1060,130 1130,122"
         fill="none"
         stroke="url(#fwTrailGrad)"
         stroke-width="1.6"
@@ -717,22 +717,22 @@ onUnmounted(() => {
       />
 
       <g class="fw-beacons" filter="url(#fwBeaconGlow)">
-        <g transform="translate(215, 258)">
+        <g transform="translate(260, 232)">
           <circle r="11" class="fw-beacon-ring" />
           <circle r="3.2" fill="#f3d58d" />
           <text y="22" class="fw-beacon-text">I · 黄埔 19</text>
         </g>
-        <g transform="translate(525, 206)">
+        <g transform="translate(535, 191)">
           <circle r="11" class="fw-beacon-ring fw-beacon-ring--d2" />
           <circle r="3.2" fill="#f3d58d" />
           <text y="22" class="fw-beacon-text">II · 逐法之光</text>
         </g>
-        <g transform="translate(860, 166)">
+        <g transform="translate(810, 157)">
           <circle r="11" class="fw-beacon-ring fw-beacon-ring--d3" />
           <circle r="3.2" fill="#f3d58d" />
           <text y="22" class="fw-beacon-text">III · legalagi</text>
         </g>
-        <g transform="translate(1205, 138)">
+        <g transform="translate(1065, 130)">
           <circle r="13" class="fw-beacon-ring fw-beacon-ring--d4" />
           <circle r="3.8" fill="#fae2a2" />
           <text y="24" class="fw-beacon-text">IV · 同行者 167</text>
@@ -1174,7 +1174,9 @@ onUnmounted(() => {
 
 .fw-title {
   margin: 0;
+  padding: 2px 0;
   font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.32;
   font-weight: 700;
   letter-spacing: 0.04em;
   background: linear-gradient(120deg, #faf8f4 20%, #f1d798 52%, #faf8f4 84%);
