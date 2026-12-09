@@ -10,6 +10,8 @@ import SiteCounter from './components/SiteCounter.vue'
 import AnthemCard from './components/AnthemCard.vue'
 import EcosystemNav from './components/EcosystemNav.vue'
 import NightSchoolHome from './components/NightSchoolHome.vue'
+import FinaleWall from './components/FinaleWall.vue'
+import FinaleSubmit from './components/FinaleSubmit.vue'
 import './custom.css'
 import './motion-home.css'
 import './site-theme.css'
@@ -32,6 +34,8 @@ const theme: Theme = {
     app.component('AnthemCard', AnthemCard)
     app.component('EcosystemNav', EcosystemNav)
     app.component('NightSchoolHome', NightSchoolHome)
+    app.component('FinaleWall', FinaleWall)
+    app.component('FinaleSubmit', FinaleSubmit)
   }
 }
 
