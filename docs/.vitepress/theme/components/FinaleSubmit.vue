@@ -95,7 +95,12 @@ function resetForMore() {
 
 <template>
   <div class="fs-page">
-    <div class="fs-bg-fixed" aria-hidden="true"></div>
+    <div
+      class="fs-bg-fixed"
+      :style="{ backgroundImage: `url(${withBase('/images/finale-mobile-bg.webp')})` }"
+      aria-hidden="true"
+    ></div>
+    <div class="fs-bg-vignette" aria-hidden="true"></div>
     <div class="fs-container">
       <header class="fs-header">
         <p class="fs-eyebrow">SIMING AI NIGHT SCHOOL · 2026</p>
@@ -252,7 +257,18 @@ body.fs-lock-viewport {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 20% 0%, #152540 0%, #070d18 52%, #010409 100%);
+  background-color: #010409;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+.fs-bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(1, 4, 9, 0.58) 0%, rgba(5, 11, 22, 0.28) 55%, rgba(1, 4, 9, 0.16) 100%);
 }
 
 .fs-container {
@@ -298,8 +314,10 @@ body.fs-lock-viewport {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: rgba(12, 22, 38, 0.88);
-  border: 1px solid rgba(226, 192, 120, 0.24);
+  background: rgba(8, 15, 28, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 192, 120, 0.28);
   border-radius: 20px;
   padding: 22px 16px;
   animation: fsFadeUp 0.65s ease 0.06s both;

@@ -335,78 +335,32 @@ function initNarrativeCanvas() {
   }
   window.addEventListener('resize', onResize)
 
-  // 58 颗夜灯微尘与星光
-  const particles = Array.from({ length: 58 }, (_, i) => ({
+  // 42 颗从四明山谷缓缓升起的暖金孔明灯 / 萤火光点 + 20 颗高空微星
+  const particles = Array.from({ length: 62 }, (_, i) => ({
     x: Math.random() * w,
-    y: Math.random() * h,
-    r: i < 20 ? 1.5 + Math.random() * 2.0 : 0.7 + Math.random() * 1.1,
-    vy: i < 20 ? -(0.22 + Math.random() * 0.34) : -(0.04 + Math.random() * 0.08),
-    vx: (Math.random() - 0.5) * 0.18,
+    y: i < 42 ? h * (0.45 + Math.random() * 0.58) : Math.random() * h * 0.55,
+    r: i < 14 ? 2.1 + Math.random() * 2.2 : i < 42 ? 1.0 + Math.random() * 1.4 : 0.6 + Math.random() * 0.9,
+    vy: i < 14 ? -(0.28 + Math.random() * 0.32) : i < 42 ? -(0.14 + Math.random() * 0.22) : -(0.02 + Math.random() * 0.04),
+    vx: (Math.random() - 0.5) * 0.22,
+    sway: Math.random() * Math.PI * 2,
+    swayAmp: i < 42 ? 0.18 + Math.random() * 0.25 : 0.03,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.014 + Math.random() * 0.022,
-    warm: i < 26,
+    speed: 0.015 + Math.random() * 0.025,
+    lantern: i < 14,
+    warm: i < 42,
   }))
-
-  let angle = 0
 
   const render = () => {
     ctx.clearRect(0, 0, w, h)
-    angle += 0.0022
 
-    // 1. 抽象“正向飞轮星轨”（双椭圆轨道 + 沿轨光点）
-    const cx = w * 0.5
-    const cy = h * 0.44
-    const rx1 = Math.min(w * 0.38, 520)
-    const ry1 = rx1 * 0.34
-    const rx2 = rx1 * 0.72
-    const ry2 = rx2 * 0.38
-
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.rotate(-0.14)
-
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rx1, ry1, 0, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(226, 192, 120, 0.08)'
-    ctx.lineWidth = 1
-    ctx.setLineDash([4, 10])
-    ctx.stroke()
-
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rx2, ry2, 0.18, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(126, 168, 232, 0.08)'
-    ctx.setLineDash([2, 8])
-    ctx.stroke()
-    ctx.setLineDash([])
-
-    // 3 颗沿正向飞轮轨道运行的流光
-    const orbitNodes = [
-      { rx: rx1, ry: ry1, a: angle * 1.6, color: 'rgba(241, 215, 152, 0.72)', r: 2.6 },
-      { rx: rx1, ry: ry1, a: angle * 1.6 + Math.PI, color: 'rgba(226, 192, 120, 0.45)', r: 2.0 },
-      { rx: rx2, ry: ry2, a: -angle * 2.1, color: 'rgba(147, 197, 253, 0.58)', r: 2.2 },
-    ]
-    for (const n of orbitNodes) {
-      const ox = Math.cos(n.a) * n.rx
-      const oy = Math.sin(n.a) * n.ry
-      ctx.beginPath()
-      ctx.arc(ox, oy, n.r, 0, Math.PI * 2)
-      ctx.fillStyle = n.color
-      ctx.fill()
-      ctx.beginPath()
-      ctx.arc(ox, oy, n.r * 4.5, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(226, 192, 120, 0.09)'
-      ctx.fill()
-    }
-    ctx.restore()
-
-    // 2. 新夜灯点亮涟漪
+    // 1. 新夜灯点亮时的星光涟漪
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i]
-      rp.r += 5.5
-      rp.alpha *= 0.968
+      rp.r += 5.2
+      rp.alpha *= 0.966
       ctx.beginPath()
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(235, 202, 128, ${rp.alpha.toFixed(3)})`
+      ctx.strokeStyle = `rgba(243, 213, 141, ${rp.alpha.toFixed(3)})`
       ctx.lineWidth = 1.6
       ctx.stroke()
       if (rp.r >= rp.maxR || rp.alpha < 0.015) {
@@ -414,32 +368,40 @@ function initNarrativeCanvas() {
       }
     }
 
-    // 3. 上升的暖金夜灯粒子
+    // 2. 暖金孔明灯与萤火微粒（与精绘四明山画作自然融合）
     for (const p of particles) {
-      p.x += p.vx
+      p.sway += 0.012
+      p.x += p.vx + Math.sin(p.sway) * p.swayAmp
       p.y += p.vy
       p.phase += p.speed
-      if (p.y < -14) {
-        p.y = h + 14
+      if (p.y < -18) {
+        p.y = h + 18
         p.x = Math.random() * w
       }
-      if (p.x < -14) p.x = w + 14
-      if (p.x > w + 14) p.x = -14
+      if (p.x < -18) p.x = w + 18
+      if (p.x > w + 18) p.x = -18
 
-      const alpha = 0.2 + 0.56 * (0.5 + 0.5 * Math.sin(p.phase))
+      const pulse = 0.5 + 0.5 * Math.sin(p.phase)
+      const alpha = p.lantern ? 0.42 + 0.48 * pulse : p.warm ? 0.22 + 0.5 * pulse : 0.14 + 0.36 * pulse
+
+      if (p.lantern) {
+        // 孔明灯外围暖光晕
+        const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r * 5.2)
+        grad.addColorStop(0, `rgba(255, 224, 150, ${(alpha * 0.65).toFixed(3)})`)
+        grad.addColorStop(0.4, `rgba(232, 184, 96, ${(alpha * 0.22).toFixed(3)})`)
+        grad.addColorStop(1, 'rgba(226, 192, 120, 0)')
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r * 5.2, 0, Math.PI * 2)
+        ctx.fillStyle = grad
+        ctx.fill()
+      }
+
       ctx.beginPath()
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
       ctx.fillStyle = p.warm
-        ? `rgba(235, 202, 128, ${alpha.toFixed(3)})`
-        : `rgba(165, 198, 245, ${(alpha * 0.72).toFixed(3)})`
+        ? `rgba(252, 226, 160, ${alpha.toFixed(3)})`
+        : `rgba(182, 210, 250, ${alpha.toFixed(3)})`
       ctx.fill()
-
-      if (p.warm && p.r > 2) {
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, p.r * 3.6, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(226, 192, 120, ${(alpha * 0.13).toFixed(3)})`
-        ctx.fill()
-      }
     }
 
     starFrameId = window.requestAnimationFrame(render)
@@ -650,95 +612,15 @@ onUnmounted(() => {
 
 <template>
   <div class="fw-stage">
-    <!-- 抽象夜校故事背景层：星云 + 正向飞轮星轨Canvas + 四明山层峦与四期光路SVG -->
-    <div class="fw-bg-glow" aria-hidden="true"></div>
-    <canvas ref="canvasRef" class="fw-stars" aria-hidden="true"></canvas>
-
-    <svg
-      class="fw-mountain-scene"
-      viewBox="0 0 1440 340"
-      preserveAspectRatio="xMidYMax slice"
+    <!-- 电影级精绘四明山夜色全景画 + 呼吸运镜 + 山谷流雾 + 动态孔明灯粒子Canvas -->
+    <div
+      class="fw-art-backdrop"
+      :style="{ backgroundImage: `url(${withBase('/images/finale-siming-bg.webp')})` }"
       aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="fwMtnFar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#192c4d" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#050b16" stop-opacity="0.1" />
-        </linearGradient>
-        <linearGradient id="fwMtnMid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f1e38" stop-opacity="0.65" />
-          <stop offset="100%" stop-color="#030711" stop-opacity="0.25" />
-        </linearGradient>
-        <linearGradient id="fwMtnNear" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0a1529" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="#010409" stop-opacity="0.96" />
-        </linearGradient>
-        <linearGradient id="fwTrailGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#e2c078" stop-opacity="0.12" />
-          <stop offset="50%" stop-color="#f3d58d" stop-opacity="0.58" />
-          <stop offset="100%" stop-color="#e2c078" stop-opacity="0.22" />
-        </linearGradient>
-        <filter id="fwBeaconGlow" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      <!-- 远山层峦 -->
-      <path
-        class="fw-ridge fw-ridge-far"
-        d="M0,245 C180,175 310,210 470,152 C650,88 820,165 1010,122 C1190,82 1320,140 1440,115 L1440,340 L0,340 Z"
-        fill="url(#fwMtnFar)"
-      />
-      <!-- 中山层峦 -->
-      <path
-        class="fw-ridge fw-ridge-mid"
-        d="M0,272 C190,220 350,255 540,192 C730,130 900,205 1110,164 C1260,135 1350,185 1440,168 L1440,340 L0,340 Z"
-        fill="url(#fwMtnMid)"
-      />
-      <!-- 近山层峦 -->
-      <path
-        class="fw-ridge fw-ridge-near"
-        d="M0,304 C220,256 410,290 620,234 C810,184 980,248 1190,212 C1310,192 1385,222 1440,208 L1440,340 L0,340 Z"
-        fill="url(#fwMtnNear)"
-      />
-
-      <!-- 2026 四期登山光路（四座灯塔节点，避开左下控台与右下二维码） -->
-      <path
-        class="fw-trail"
-        d="M150,248 C300,234 400,206 530,192 C670,178 780,160 890,148 C990,138 1060,130 1130,122"
-        fill="none"
-        stroke="url(#fwTrailGrad)"
-        stroke-width="1.6"
-        stroke-linecap="round"
-      />
-
-      <g class="fw-beacons" filter="url(#fwBeaconGlow)">
-        <g transform="translate(260, 232)">
-          <circle r="11" class="fw-beacon-ring" />
-          <circle r="3.2" fill="#f3d58d" />
-          <text y="22" class="fw-beacon-text">I · 黄埔 19</text>
-        </g>
-        <g transform="translate(535, 191)">
-          <circle r="11" class="fw-beacon-ring fw-beacon-ring--d2" />
-          <circle r="3.2" fill="#f3d58d" />
-          <text y="22" class="fw-beacon-text">II · 逐法之光</text>
-        </g>
-        <g transform="translate(810, 157)">
-          <circle r="11" class="fw-beacon-ring fw-beacon-ring--d3" />
-          <circle r="3.2" fill="#f3d58d" />
-          <text y="22" class="fw-beacon-text">III · legalagi</text>
-        </g>
-        <g transform="translate(1065, 130)">
-          <circle r="13" class="fw-beacon-ring fw-beacon-ring--d4" />
-          <circle r="3.8" fill="#fae2a2" />
-          <text y="24" class="fw-beacon-text">IV · 同行者 167</text>
-        </g>
-      </g>
-    </svg>
+    ></div>
+    <div class="fw-art-vignette" aria-hidden="true"></div>
+    <div class="fw-mist-drift" aria-hidden="true"></div>
+    <canvas ref="canvasRef" class="fw-stars" aria-hidden="true"></canvas>
 
     <audio
       ref="audioRef"
@@ -1027,7 +909,7 @@ onUnmounted(() => {
 .fw-stage {
   position: relative;
   min-height: 100vh;
-  background: radial-gradient(circle at 18% 12%, #13223b 0%, #070d18 48%, #010409 100%);
+  background: #010409;
   color: #edf2f7;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   padding: 28px 36px 96px;
@@ -1035,21 +917,55 @@ onUnmounted(() => {
   overscroll-behavior: none;
 }
 
-.fw-bg-glow {
+/* AI 精绘四明山夜色底图 + 电影级缓慢呼吸运镜 */
+.fw-art-backdrop {
   position: fixed;
-  inset: -10%;
-  pointer-events: none;
+  inset: -3%;
   z-index: 0;
-  background:
-    radial-gradient(720px circle at 82% 84%, rgba(226, 192, 120, 0.12), transparent 65%),
-    radial-gradient(600px circle at 14% 22%, rgba(84, 132, 214, 0.14), transparent 62%),
-    radial-gradient(480px circle at 52% 48%, rgba(226, 192, 120, 0.05), transparent 60%);
-  animation: fwAurora 16s ease-in-out infinite alternate;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  will-change: transform;
+  animation: fwKenBurns 28s ease-in-out infinite alternate;
 }
 
-@keyframes fwAurora {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
-  100% { transform: translate3d(-2%, 2%, 0) scale(1.06); opacity: 1; }
+@keyframes fwKenBurns {
+  0% { transform: scale(1.01) translate3d(0, 0, 0); }
+  50% { transform: scale(1.055) translate3d(-0.8%, -0.6%, 0); }
+  100% { transform: scale(1.03) translate3d(0.7%, 0.4%, 0); }
+}
+
+/* 顶部深空融合暗角，确保标题、卡片与弹幕 100% 清晰可读 */
+.fw-art-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(1, 4, 9, 0.72) 0%, rgba(4, 9, 18, 0.24) 42%, rgba(4, 9, 18, 0.08) 72%, rgba(1, 4, 9, 0.52) 100%),
+    radial-gradient(circle at 50% 45%, transparent 52%, rgba(1, 4, 9, 0.48) 100%);
+}
+
+/* 山谷柔雾缓慢飘移光层 */
+.fw-mist-drift {
+  position: fixed;
+  left: -15%;
+  right: -15%;
+  bottom: 0;
+  height: 46vh;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 60% at 28% 72%, rgba(124, 162, 218, 0.12), transparent 72%),
+    radial-gradient(45% 58% at 74% 68%, rgba(235, 198, 120, 0.1), transparent 70%);
+  filter: blur(22px);
+  animation: fwMistGlide 20s ease-in-out infinite alternate;
+}
+
+@keyframes fwMistGlide {
+  0% { transform: translate3d(-3%, 0, 0) scale(1); opacity: 0.65; }
+  100% { transform: translate3d(3%, -1.5%, 0) scale(1.05); opacity: 0.95; }
 }
 
 .fw-stars {
@@ -1059,67 +975,6 @@ onUnmounted(() => {
   height: 100%;
   pointer-events: none;
   z-index: 1;
-}
-
-/* 四明山层峦与四期登山光路背景 */
-.fw-mountain-scene {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: clamp(210px, 34vh, 360px);
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.92;
-}
-
-.fw-ridge-far {
-  animation: fwRidgeFloat 22s ease-in-out infinite alternate;
-}
-
-.fw-ridge-mid {
-  animation: fwRidgeFloat 18s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes fwRidgeFloat {
-  from { transform: translateX(-8px); }
-  to { transform: translateX(8px); }
-}
-
-.fw-trail {
-  stroke-dasharray: 8 10;
-  animation: fwTrailFlow 26s linear infinite;
-}
-
-@keyframes fwTrailFlow {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -360; }
-}
-
-.fw-beacon-ring {
-  fill: none;
-  stroke: rgba(243, 213, 141, 0.45);
-  stroke-width: 1.1;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fwBeaconPulse 3.6s ease-out infinite;
-}
-
-.fw-beacon-ring--d2 { animation-delay: 0.9s; }
-.fw-beacon-ring--d3 { animation-delay: 1.8s; }
-.fw-beacon-ring--d4 { animation-delay: 2.7s; }
-
-@keyframes fwBeaconPulse {
-  0% { transform: scale(0.5); opacity: 0.85; }
-  100% { transform: scale(2.1); opacity: 0; }
-}
-
-.fw-beacon-text {
-  fill: rgba(226, 192, 120, 0.46);
-  font-size: 11px;
-  text-anchor: middle;
-  letter-spacing: 0.08em;
 }
 
 /* 新夜灯点亮实时横幅 */
@@ -1334,14 +1189,15 @@ onUnmounted(() => {
 .fw-card {
   position: relative;
   overflow: hidden;
-  background: rgba(12, 22, 38, 0.78);
-  border: 1px solid rgba(154, 178, 212, 0.18);
+  background: rgba(7, 14, 26, 0.56);
+  border: 1px solid rgba(226, 192, 120, 0.22);
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   animation: fwCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--stagger, 0ms);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -1497,10 +1353,11 @@ onUnmounted(() => {
   gap: 10px;
   padding: 11px 20px;
   border-radius: 999px;
-  background: rgba(12, 22, 40, 0.86);
-  border: 1px solid rgba(226, 192, 120, 0.3);
+  background: rgba(7, 14, 26, 0.64);
+  border: 1px solid rgba(226, 192, 120, 0.32);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   white-space: nowrap;
   font-size: 16px;
   will-change: transform;
