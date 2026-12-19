@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
+import { alumniCohorts, type AlumniMember } from './alumni-data'
 
 type StoryItem = {
   id: string
@@ -28,7 +29,96 @@ type ActiveBullet = {
   paused: boolean
 }
 
+type ActiveLantern = {
+  uid: string
+  item: StoryItem
+  depth: number // 0.25 (远景) ~ 1.0 (近景)
+  layer: 'far' | 'mid' | 'near'
+  baseX: number // 0 ~ 1 视口横向比例
+  y: number // 当前纵向像素（从底部往上减小）
+  speed: number // px/s
+  swayAmp: number
+  swayFreq: number
+  phase: number
+  age: number
+  paused: boolean
+  isFresh?: boolean
+}
+
 const COHORTS = ['第一期', '第二期', '第三期', '第四期', '嘉宾与好友'] as const
+
+// 学员姓名 -> 头像智能匹配（支持去“律师/同学”尾缀、大小写忽略、note 别名如 Cathy/王琳）
+function normalizeAlumniName(raw: string): string {
+  return (raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/(律师|同学|老师|法官|检察官)$/g, '')
+    .replace(/[\s·\-_（）()「」【】|｜.,，。]+/g, '')
+}
+
+type IndexedAlumni = {
+  cohortPrefix: string
+  member: AlumniMember
+  keys: string[]
+}
+
+const indexedAlumni: IndexedAlumni[] = alumniCohorts.flatMap((group) => {
+  const cohortPrefix = group.title.replace(/学员$/, '') // 第一期 / 第二期 / 第三期 / 第四期
+  return group.members.map((member) => {
+    const keys = new Set<string>()
+    const n1 = normalizeAlumniName(member.name)
+    if (n1) keys.add(n1)
+    if (member.note) {
+      const n2 = normalizeAlumniName(member.note)
+      if (n2 && n2.length >= 2) keys.add(n2)
+      const combined = normalizeAlumniName(`${member.name}${member.note}`)
+      if (combined) keys.add(combined)
+    }
+    return { cohortPrefix, member, keys: Array.from(keys) }
+  })
+})
+
+const avatarCache = new Map<string, string | null>()
+
+function matchAlumniAvatar(item: StoryItem): string | null {
+  if (item.anonymous || !item.name) return null
+  const cacheKey = `${item.cohort}::${item.name}`
+  if (avatarCache.has(cacheKey)) return avatarCache.get(cacheKey) ?? null
+
+  const norm = normalizeAlumniName(item.name)
+  if (!norm || norm.length < 2) {
+    avatarCache.set(cacheKey, null)
+    return null
+  }
+
+  // 1. 优先在同期学员中精确匹配
+  const sameCohortExact = indexedAlumni.find(
+    (entry) => entry.cohortPrefix === item.cohort && entry.keys.includes(norm)
+  )
+  if (sameCohortExact) {
+    const url = withBase(sameCohortExact.member.image)
+    avatarCache.set(cacheKey, url)
+    return url
+  }
+
+  // 2. 全期精确匹配
+  const anyExact = indexedAlumni.find((entry) => entry.keys.includes(norm))
+  if (anyExact) {
+    const url = withBase(anyExact.member.image)
+    avatarCache.set(cacheKey, url)
+    return url
+  }
+
+  // 3. 容错匹配（如输入“张三-海泰”包含真实姓名 >= 2 字）
+  const fuzzy = indexedAlumni.find(
+    (entry) =>
+      entry.cohortPrefix === item.cohort &&
+      entry.keys.some((k) => k.length >= 2 && (norm.includes(k) || k.includes(norm)))
+  )
+  const url = fuzzy ? withBase(fuzzy.member.image) : null
+  avatarCache.set(cacheKey, url)
+  return url
+}
 
 const ANTHEM_LYRICS: LyricLine[] = [
   { t: 0, line: '♪ 《逐法之光》前奏' },
@@ -60,7 +150,7 @@ const items = ref<StoryItem[]>([])
 const total = ref(0)
 const cohortCounts = ref<Record<string, number>>({})
 const activeCohort = ref<string>('全部')
-const viewMode = ref<'wall' | 'stream'>('wall')
+const viewMode = ref<'wall' | 'lantern' | 'stream'>('lantern')
 const freshIds = ref<Set<string>>(new Set())
 const selectedItem = ref<StoryItem | null>(null)
 const toastBanner = ref<string>('')
@@ -100,6 +190,16 @@ let lastDanmakuTs = 0
 let rrCursor = 0
 let bulletSeq = 0
 const priorityQueue: StoryItem[] = []
+
+// 孔明灯升空透视引擎（三层景深 + 视差速度 + 微风摇曳 + 高空收敛）
+const activeLanterns = ref<ActiveLantern[]>([])
+let lanternFrameId: number | null = null
+let lastLanternTs = 0
+let lanternCursor = 0
+let lanternSeq = 0
+let lanternSpawnCooldown = 0
+let lastSlotIdx = -1
+const LANTERN_SLOTS = [0.13, 0.26, 0.40, 0.54, 0.68, 0.80]
 
 let pollTimer: number | null = null
 let toastTimer: number | null = null
@@ -252,14 +352,187 @@ function stopDanmakuLoop() {
   }
 }
 
+function pickNextLanternItem(): { item: StoryItem; isFresh: boolean } | null {
+  const pool = filteredItems.value
+  if (!pool.length) return null
+  const flyingIds = new Set(activeLanterns.value.map((l) => l.item.id))
+
+  // 刚扫码提交的新留言优先 C 位升空
+  while (priorityQueue.length) {
+    const next = priorityQueue.shift()!
+    if (!flyingIds.has(next.id) && pool.some((p) => p.id === next.id)) {
+      return { item: next, isFresh: true }
+    }
+  }
+
+  for (let i = 0; i < pool.length; i++) {
+    const candidate = pool[(lanternCursor + i) % pool.length]
+    if (!flyingIds.has(candidate.id)) {
+      lanternCursor = (lanternCursor + i + 1) % pool.length
+      return { item: candidate, isFresh: false }
+    }
+  }
+  return null
+}
+
+function pickDepth(forceNear: boolean): { depth: number; layer: 'far' | 'mid' | 'near' } {
+  if (forceNear) return { depth: 0.92 + Math.random() * 0.08, layer: 'near' }
+  const nearCount = activeLanterns.value.filter((l) => l.layer === 'near').length
+  const midCount = activeLanterns.value.filter((l) => l.layer === 'mid').length
+  const r = Math.random()
+  if (nearCount < 4 && r < 0.36) {
+    return { depth: 0.78 + Math.random() * 0.22, layer: 'near' }
+  }
+  if (midCount < 5 && r < 0.72) {
+    return { depth: 0.48 + Math.random() * 0.24, layer: 'mid' }
+  }
+  return { depth: 0.26 + Math.random() * 0.16, layer: 'far' }
+}
+
+function pickLanternSlot(forceCenter: boolean): number {
+  if (forceCenter) return 0.38 + Math.random() * 0.24
+  let idx = Math.floor(Math.random() * LANTERN_SLOTS.length)
+  if (idx === lastSlotIdx) idx = (idx + 2) % LANTERN_SLOTS.length
+  lastSlotIdx = idx
+  const jitter = (Math.random() - 0.5) * 0.07
+  return Math.max(0.08, Math.min(0.84, LANTERN_SLOTS[idx] + jitter))
+}
+
+function createLantern(item: StoryItem, initialY: number, forceNear = false): ActiveLantern {
+  const { depth, layer } = pickDepth(forceNear || item.pinned)
+  const baseSpeed = 14 + depth * 32
+  return {
+    uid: `l_${++lanternSeq}`,
+    item,
+    depth,
+    layer,
+    baseX: pickLanternSlot(forceNear),
+    y: initialY,
+    speed: baseSpeed * (0.9 + Math.random() * 0.2),
+    swayAmp: 10 + depth * 18,
+    swayFreq: 0.32 + Math.random() * 0.26,
+    phase: Math.random() * Math.PI * 2,
+    age: Math.random() * 6,
+    paused: false,
+    isFresh: forceNear,
+  }
+}
+
+function seedLanternSky() {
+  activeLanterns.value = []
+  lanternCursor = 0
+  const pool = filteredItems.value
+  if (!pool.length || typeof window === 'undefined') return
+  const vh = window.innerHeight
+  const maxOnScreen = Math.min(pool.length, 14)
+  for (let i = 0; i < maxOnScreen; i++) {
+    const picked = pickNextLanternItem()
+    if (!picked) break
+    const y = vh * (0.16 + (i / Math.max(1, maxOnScreen)) * 0.78) + (Math.random() - 0.5) * 48
+    activeLanterns.value.push(createLantern(picked.item, y, picked.isFresh))
+  }
+}
+
+function startLanternLoop() {
+  stopLanternLoop()
+  lastLanternTs = performance.now()
+  lanternSpawnCooldown = 0.8
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastLanternTs) / 1000))
+    lastLanternTs = now
+    const vh = window.innerHeight
+    const targetCount = Math.min(filteredItems.value.length, 15)
+
+    const nextList: ActiveLantern[] = []
+    for (const l of activeLanterns.value) {
+      if (!l.paused) {
+        l.y -= l.speed * dt
+        l.age += dt
+      }
+      if (l.y > -280) {
+        nextList.push(l)
+      }
+    }
+
+    lanternSpawnCooldown -= dt
+    const hasPriority = priorityQueue.length > 0
+    if ((hasPriority || (nextList.length < targetCount && lanternSpawnCooldown <= 0)) && filteredItems.value.length > 0) {
+      const picked = pickNextLanternItem()
+      if (picked) {
+        nextList.push(createLantern(picked.item, vh + 60, picked.isFresh))
+        lanternSpawnCooldown = hasPriority ? 0.5 : 1.15 + Math.random() * 0.8
+      }
+    }
+
+    activeLanterns.value = nextList
+    lanternFrameId = window.requestAnimationFrame(tick)
+  }
+
+  lanternFrameId = window.requestAnimationFrame(tick)
+}
+
+function stopLanternLoop() {
+  if (lanternFrameId !== null) {
+    window.cancelAnimationFrame(lanternFrameId)
+    lanternFrameId = null
+  }
+}
+
+function lanternStyle(l: ActiveLantern) {
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 900
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
+  const progress = Math.max(0, Math.min(1, 1 - l.y / vh))
+  const converge = progress * 0.11
+  const currentXRatio = l.baseX + (0.48 - l.baseX) * converge
+  const swayX = Math.sin(l.age * l.swayFreq + l.phase) * l.swayAmp
+  const tilt = l.paused ? 0 : Math.cos(l.age * l.swayFreq + l.phase) * (1.4 + l.depth * 1.4)
+  const baseScale = 0.44 + l.depth * 0.64
+  const altitudeScale = 1 - progress * 0.22
+  const finalScale = l.paused ? Math.max(1.06, baseScale * 1.12) : baseScale * altitudeScale
+
+  const edgeFade =
+    progress < 0.08 ? progress / 0.08 : progress > 0.84 ? Math.max(0, (1 - progress) / 0.16) : 1
+  const depthOpacity = 0.48 + l.depth * 0.52
+  const opacity = l.paused ? 1 : Math.min(1, edgeFade * depthOpacity)
+  const blurPx = l.paused ? 0 : l.layer === 'far' ? 0.9 : 0
+
+  const px = currentXRatio * vw + swayX
+  return {
+    transform: `translate3d(${px.toFixed(1)}px, ${l.y.toFixed(1)}px, 0) translateX(-50%) scale(${finalScale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`,
+    opacity: opacity.toFixed(3),
+    zIndex: l.paused ? 95 : Math.round(l.depth * 60),
+    filter: blurPx > 0 ? `blur(${blurPx}px)` : 'none',
+  }
+}
+
+function lanternWishText(l: ActiveLantern) {
+  const w = l.item.wish || ''
+  if (l.layer === 'near') return w.length > 38 ? w.slice(0, 38) + '…' : w
+  if (l.layer === 'mid') return w.length > 18 ? w.slice(0, 18) + '…' : w
+  return w.length > 8 ? w.slice(0, 8) + '…' : w
+}
+
+function cycleViewMode() {
+  const order: Array<'lantern' | 'wall' | 'stream'> = ['lantern', 'wall', 'stream']
+  const idx = order.indexOf(viewMode.value)
+  viewMode.value = order[(idx + 1) % order.length]
+}
+
 watch(
   [viewMode, activeCohort],
   ([mode]) => {
     if (mode === 'stream') {
+      stopLanternLoop()
       seedDanmakuWave()
       startDanmakuLoop()
+    } else if (mode === 'lantern') {
+      stopDanmakuLoop()
+      seedLanternSky()
+      startLanternLoop()
     } else {
       stopDanmakuLoop()
+      stopLanternLoop()
     }
   }
 )
@@ -303,6 +576,9 @@ async function fetchStories(initial = false) {
     if (initial && viewMode.value === 'stream') {
       seedDanmakuWave()
       startDanmakuLoop()
+    } else if (initial && viewMode.value === 'lantern') {
+      seedLanternSky()
+      startLanternLoop()
     }
   } catch {
     if (initial) errorMsg.value = '暂时无法连接记忆墙服务，稍后自动重试…'
@@ -508,7 +784,7 @@ function onKeydown(e: KeyboardEvent) {
   const key = e.key.toLowerCase()
   if (key === 'f') toggleFullscreen()
   if (key === 'm') toggleMusic()
-  if (key === 'v') viewMode.value = viewMode.value === 'wall' ? 'stream' : 'wall'
+  if (key === 'v') cycleViewMode()
   if (key === 'q') showQr.value = !showQr.value
   if (key === 'escape') {
     selectedItem.value = null
@@ -604,6 +880,7 @@ onUnmounted(() => {
   if (pollTimer !== null) window.clearInterval(pollTimer)
   if (toastTimer !== null) window.clearTimeout(toastTimer)
   stopDanmakuLoop()
+  stopLanternLoop()
   cleanupNarrative?.()
   document.removeEventListener('fullscreenchange', onFullscreenChange)
   window.removeEventListener('keydown', onKeydown)
@@ -733,13 +1010,70 @@ onUnmounted(() => {
           </p>
 
           <footer class="fw-card-foot">
-            <span class="fw-author">{{ it.anonymous ? '匿名同行者' : it.name }}</span>
+            <span class="fw-author">
+              <img
+                v-if="matchAlumniAvatar(it)"
+                :src="matchAlumniAvatar(it)!"
+                :alt="it.name"
+                class="fw-author-avatar"
+                loading="lazy"
+              />
+              {{ it.anonymous ? '匿名同行者' : it.name }}
+            </span>
             <span class="fw-time">{{ formatTime(it.createdAt) }}</span>
           </footer>
         </article>
       </TransitionGroup>
 
-      <!-- 视图二：独立右进左出循环弹幕引擎（60fps rAF，绝不重复克隆） -->
+      <!-- 视图二：孔明灯升空模式（三层景深 + 仰望透视 + 宣纸灯罩 + 烛火微光） -->
+      <section v-else-if="viewMode === 'lantern'" class="fw-sky" aria-live="polite">
+        <div
+          v-for="l in activeLanterns"
+          :key="l.uid"
+          class="fw-lantern"
+          :class="[
+            `fw-lantern--${l.layer}`,
+            {
+              'fw-lantern--pinned': l.item.pinned,
+              'fw-lantern--fresh': l.isFresh || freshIds.has(l.item.id),
+              'fw-lantern--paused': l.paused
+            }
+          ]"
+          :style="lanternStyle(l)"
+          @mouseenter="l.paused = true"
+          @mouseleave="l.paused = false"
+          @click="selectedItem = l.item"
+        >
+          <div class="fw-lantern-glow" aria-hidden="true"></div>
+          <div class="fw-lantern-body">
+            <div class="fw-lantern-ribs" aria-hidden="true"></div>
+            <div class="fw-lantern-content">
+              <p class="fw-lantern-wish">“{{ lanternWishText(l) }}”</p>
+            </div>
+            <div class="fw-lantern-rim" aria-hidden="true">
+              <span class="fw-lantern-flame"></span>
+            </div>
+          </div>
+          <div
+            class="fw-lantern-pendant"
+            :class="{ 'fw-lantern-pendant--basket': Boolean(matchAlumniAvatar(l.item)) }"
+          >
+            <img
+              v-if="matchAlumniAvatar(l.item)"
+              :src="matchAlumniAvatar(l.item)!"
+              :alt="l.item.name"
+              class="fw-lantern-avatar"
+              loading="lazy"
+            />
+            <div class="fw-lantern-pendant-meta">
+              <span class="fw-lantern-pendant-cohort">{{ l.item.cohort }}</span>
+              <span class="fw-lantern-pendant-name">{{ l.item.anonymous ? '匿名同行者' : l.item.name }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图三：独立右进左出循环弹幕引擎（60fps rAF，绝不重复克隆） -->
       <section v-else class="fw-stream" aria-live="polite">
         <div
           v-for="laneIdx in DANMAKU_LANES"
@@ -809,14 +1143,32 @@ onUnmounted(() => {
       <span v-if="isPlaying && currentLyric" class="fw-lyric-pill">{{ currentLyric }}</span>
       <span v-if="audioError" class="fw-audio-err">{{ audioError }}</span>
 
-      <button
-        type="button"
-        class="fw-ctrl-btn"
-        title="快捷键 V"
-        @click="viewMode = viewMode === 'wall' ? 'stream' : 'wall'"
-      >
-        {{ viewMode === 'wall' ? '切换弹幕流' : '切换卡片墙' }}
-      </button>
+      <div class="fw-mode-group" role="group" aria-label="切换展示模式 (快捷键 V)">
+        <button
+          type="button"
+          class="fw-mode-btn"
+          :class="{ active: viewMode === 'lantern' }"
+          @click="viewMode = 'lantern'"
+        >
+          孔明灯
+        </button>
+        <button
+          type="button"
+          class="fw-mode-btn"
+          :class="{ active: viewMode === 'wall' }"
+          @click="viewMode = 'wall'"
+        >
+          卡片墙
+        </button>
+        <button
+          type="button"
+          class="fw-mode-btn"
+          :class="{ active: viewMode === 'stream' }"
+          @click="viewMode = 'stream'"
+        >
+          弹幕流
+        </button>
+      </div>
       <button v-if="!showQr" type="button" class="fw-ctrl-btn" title="快捷键 Q" @click="showQr = true">
         显示二维码
       </button>
@@ -1677,6 +2029,342 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 6px;
   flex-shrink: 0;
+}
+
+/* ============ 孔明灯升空透视视图 ============ */
+.fw-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fw-lantern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 224px;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: filter 0.22s ease;
+}
+
+.fw-lantern-glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 300px;
+  height: 300px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 198, 92, 0.42) 0%,
+    rgba(255, 138, 52, 0.18) 38%,
+    rgba(255, 108, 36, 0) 72%
+  );
+  pointer-events: none;
+  animation: fw-lantern-breathe 3.6s ease-in-out infinite;
+}
+
+.fw-lantern--far .fw-lantern-glow {
+  opacity: 0.65;
+}
+
+.fw-lantern--pinned .fw-lantern-glow,
+.fw-lantern--fresh .fw-lantern-glow {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 130, 0.56) 0%,
+    rgba(255, 152, 58, 0.26) 40%,
+    rgba(255, 108, 36, 0) 74%
+  );
+}
+
+.fw-lantern-body {
+  position: relative;
+  width: 100%;
+  min-height: 236px;
+  padding: 24px 20px 30px;
+  border-radius: 44% 44% 26% 26% / 22% 22% 58% 58%;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 92%, #fff8dc 0%, #ffd882 32%, #f49b46 68%, #b94c1c 100%);
+  box-shadow:
+    inset 0 12px 24px rgba(102, 32, 8, 0.34),
+    inset 0 -18px 28px rgba(255, 246, 206, 0.65),
+    0 12px 34px rgba(255, 140, 48, 0.32);
+  border: 1px solid rgba(255, 220, 148, 0.52);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fw-lantern--paused .fw-lantern-body {
+  box-shadow:
+    inset 0 10px 22px rgba(102, 32, 8, 0.25),
+    inset 0 -20px 30px rgba(255, 250, 224, 0.8),
+    0 0 0 2px rgba(255, 232, 168, 0.78),
+    0 18px 46px rgba(255, 160, 62, 0.52);
+}
+
+/* 宣纸竹骨竖筋纹理 */
+.fw-lantern-ribs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 23%,
+      rgba(128, 44, 12, 0.14) 24%,
+      transparent 25.5%,
+      transparent 74.5%,
+      rgba(128, 44, 12, 0.14) 76%,
+      transparent 77%
+    ),
+    radial-gradient(ellipse 100% 22% at 50% 0%, rgba(72, 22, 6, 0.32), transparent 100%);
+}
+
+.fw-lantern-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 4px;
+}
+
+.fw-lantern-wish {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.58;
+  color: #3a1806;
+  text-shadow: 0 1px 0 rgba(255, 238, 198, 0.55);
+  word-break: break-word;
+}
+
+.fw-lantern--mid .fw-lantern-wish {
+  font-size: 16.5px;
+}
+
+.fw-lantern--far .fw-lantern-wish {
+  font-size: 14.5px;
+  opacity: 0.72;
+}
+
+/* 灯底竹圈与摇曳烛火 */
+.fw-lantern-rim {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54%;
+  height: 14px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: rgba(88, 32, 10, 0.55);
+  border-top: 1.5px solid rgba(255, 226, 152, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fw-lantern-flame {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fff4bf 45%, rgba(255, 168, 52, 0) 78%);
+  transform: translateY(-4px);
+  animation: fw-flame-flicker 1.4s ease-in-out infinite alternate;
+}
+
+/* 底部悬垂用户名灯签坠子 / 学员头像小吊篮 */
+.fw-lantern-pendant {
+  position: relative;
+  margin-top: 14px;
+  padding: 5px 12px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(168, 54, 24, 0.88), rgba(114, 30, 14, 0.92));
+  border: 1px solid rgba(255, 214, 138, 0.54);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff2d4;
+  white-space: nowrap;
+}
+
+.fw-lantern-pendant--basket {
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(140, 48, 22, 0.9), rgba(88, 26, 12, 0.94));
+  border: 1.2px solid rgba(255, 218, 145, 0.68);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.42),
+    0 0 16px rgba(255, 184, 82, 0.22);
+}
+
+/* 吊篮双绳/悬线效果 */
+.fw-lantern-pendant::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 15px;
+  border-left: 1.2px solid rgba(255, 214, 138, 0.62);
+  border-right: 1.2px solid rgba(255, 214, 138, 0.62);
+  pointer-events: none;
+}
+
+.fw-lantern-pendant:not(.fw-lantern-pendant--basket)::before {
+  width: 1.5px;
+  border-right: 0;
+}
+
+.fw-lantern-pendant::after {
+  content: '';
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 13px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, rgba(242, 184, 96, 0.85), rgba(196, 68, 36, 0.22));
+}
+
+.fw-lantern-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 228, 168, 0.88);
+  box-shadow: 0 0 10px rgba(255, 196, 98, 0.42);
+  flex-shrink: 0;
+}
+
+.fw-lantern-pendant-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fw-lantern-pendant--basket .fw-lantern-pendant-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.fw-lantern-pendant-cohort {
+  font-size: 10px;
+  color: #ffd996;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 226, 168, 0.14);
+}
+
+.fw-lantern-pendant--basket .fw-lantern-pendant-cohort {
+  padding: 0;
+  background: transparent;
+  font-size: 9.5px;
+  opacity: 0.85;
+}
+
+.fw-lantern-pendant-name {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff6e2;
+}
+
+.fw-lantern--far .fw-lantern-pendant {
+  opacity: 0.74;
+  padding: 3px 8px;
+}
+
+.fw-lantern--far .fw-lantern-pendant--basket {
+  padding: 3px 8px 3px 4px;
+}
+
+.fw-lantern--far .fw-lantern-avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.fw-lantern--far .fw-lantern-pendant-cohort {
+  display: none;
+}
+
+.fw-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fw-author-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 220, 148, 0.6);
+  flex-shrink: 0;
+}
+
+@keyframes fw-lantern-breathe {
+  0%, 100% { opacity: 0.86; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+@keyframes fw-flame-flicker {
+  0% { transform: translateY(-4px) scale(0.92); opacity: 0.88; }
+  100% { transform: translateY(-5px) scale(1.12); opacity: 1; }
+}
+
+/* 左下角三段式视图切换器 */
+.fw-mode-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(14, 24, 42, 0.78);
+  border: 1px solid rgba(232, 200, 146, 0.24);
+  backdrop-filter: blur(10px);
+}
+
+.fw-mode-btn {
+  border: 0;
+  background: transparent;
+  color: #b7c6dc;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.fw-mode-btn:hover {
+  color: #fff6e3;
+}
+
+.fw-mode-btn.active {
+  background: linear-gradient(135deg, rgba(244, 198, 118, 0.28), rgba(240, 146, 72, 0.28));
+  color: #ffe8b8;
+  box-shadow: inset 0 0 0 1px rgba(244, 198, 118, 0.48);
 }
 
 @media (max-width: 1180px) {
