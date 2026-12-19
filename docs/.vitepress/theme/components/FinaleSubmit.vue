@@ -103,7 +103,7 @@ function resetForMore() {
     <div class="fs-bg-vignette" aria-hidden="true"></div>
     <div class="fs-container">
       <header class="fs-header">
-        <p class="fs-eyebrow">SIMING AI NIGHT SCHOOL · 2026</p>
+        <p class="fs-eyebrow">AI NIGHT SCHOOL FOR LEGAL PROFESSIONALS · 2026</p>
         <h1 class="fs-title">点亮四明山夜灯</h1>
         <p class="fs-sub">写下你与 AI 夜校的故事和寄语，提交后将实时出现在返场课记忆墙大屏上。</p>
       </header>

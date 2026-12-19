@@ -645,7 +645,7 @@ onUnmounted(() => {
     <!-- 顶栏 -->
     <header class="fw-header">
       <div class="fw-brand">
-        <p class="fw-eyebrow">SIMING AI NIGHT SCHOOL · 2026 FINALE</p>
+        <p class="fw-eyebrow">AI NIGHT SCHOOL FOR LEGAL PROFESSIONALS · 2026 FINALE</p>
         <h1 class="fw-title">四明山夜灯记忆墙</h1>
       </div>
 
