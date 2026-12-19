@@ -163,6 +163,65 @@
   background: #3fb950;
   box-shadow: 0 0 10px #3fb95066;
 }
+.nh-chip--opensource {
+  border-color: rgba(45, 212, 191, 0.55);
+  background: linear-gradient(90deg, rgba(45, 212, 191, 0.14), rgba(121, 192, 255, 0.1));
+  color: #e6edf3;
+  padding: 6px 16px 6px 12px;
+  font-weight: 560;
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.16);
+}
+.nh-chip--opensource:hover {
+  border-color: #2dd4bf;
+  background: linear-gradient(90deg, rgba(45, 212, 191, 0.22), rgba(121, 192, 255, 0.16));
+  color: #ffffff;
+}
+.nh-chip--opensource > span:first-child {
+  background: #2dd4bf;
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.9);
+}
+.nh-chip-badge {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2dd4bf, #58a6ff);
+  color: #041016;
+}
+.nh-button-donate {
+  border-color: rgba(242, 204, 96, 0.42);
+  background: rgba(242, 204, 96, 0.08);
+  color: #f2cc60;
+  cursor: pointer;
+  font-family: inherit;
+}
+.nh-button-donate:hover {
+  border-color: rgba(242, 204, 96, 0.8);
+  background: rgba(242, 204, 96, 0.16);
+  color: #fde68a;
+}
+.nh-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 180ms ease-out;
+}
+.nh-foot-btn:hover {
+  color: #f2cc60;
+}
+.nh-foot-btn small {
+  color: #f2cc60;
+  font-size: 11px;
+  opacity: 0.85;
+}
 .nh-wordmark {
   position: relative;
   width: min(100%, 1100px);

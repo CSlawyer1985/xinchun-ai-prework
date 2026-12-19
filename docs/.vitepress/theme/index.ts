@@ -12,6 +12,7 @@ import EcosystemNav from './components/EcosystemNav.vue'
 import NightSchoolHome from './components/NightSchoolHome.vue'
 import FinaleWall from './components/FinaleWall.vue'
 import FinaleSubmit from './components/FinaleSubmit.vue'
+import OpenCoursesPage from './components/OpenCoursesPage.vue'
 import './custom.css'
 import './motion-home.css'
 import './site-theme.css'
@@ -36,6 +37,7 @@ const theme: Theme = {
     app.component('NightSchoolHome', NightSchoolHome)
     app.component('FinaleWall', FinaleWall)
     app.component('FinaleSubmit', FinaleSubmit)
+    app.component('OpenCoursesPage', OpenCoursesPage)
   }
 }
 

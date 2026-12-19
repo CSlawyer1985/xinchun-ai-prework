@@ -135,7 +135,7 @@ export default defineConfig({
   themeConfig: {
     siteTitle,
     nav: [
-      { text: '上期大纲', link: '/courses/00_上期课程大纲' },
+      { text: '开源课程', link: '/courses/00_开源课程' },
       { text: '课前指引', link: '/prework/00_课前准备总览' },
       { text: '实用工具', link: '/tools/00_实用工具总览' },
       { text: '往期学员', link: '/students/00_往期学员名录' },
@@ -143,9 +143,9 @@ export default defineConfig({
     ],
     sidebar: [
       {
-        text: '课程信息',
+        text: '开源课程',
         items: [
-          { text: '00 上期课程大纲', link: '/courses/00_上期课程大纲' }
+          { text: '00 2026 历史课程开源录播', link: '/courses/00_开源课程' }
         ]
       },
       {
@@ -191,7 +191,7 @@ export default defineConfig({
       provider: 'local'
     },
     footer: {
-      message: `${siteTitle} · 学员查阅版`,
+      message: `${siteTitle} · 课程开源公开版`,
       copyright: 'Copyright © 2026'
     }
   }
