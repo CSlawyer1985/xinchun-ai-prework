@@ -367,6 +367,53 @@ n(id="suleyman-202611",cat="stance",stance="no",person="Mustafa Suleyman",role="
  src="Los Angeles Times: Microsoft AI CEO warns industry against trying to build conscious machines（引其 2026-11-01 的 X 文章）",url="https://www.latimes.com/business/story/2026-11-01/if-we-say-ais-deserve-rights-it-could-start-to-believe-it-microsoft-ceo-says",type="news",status="二手转引（洛杉矶时报；X 原文页本次返回 403）",archive="suleyman_202611.txt",accessed="2026-12-01",cites=["anth-welfare"],schools=["beh"],
  note="同文另有直接引语：We AI developers have no right whatsoever to bring a new species of conscious beings into the world, even if some people may want to do it with AI welfare as a top priority。记者转述他重申当前系统没有意识、没有主观体验、不能受苦；该句是记者的话，不是引号内原话。")
 
+# ======== 2027-01-01 月度扫描 ========
+n(id="dehaene-naccache-2026",cat="ai",stance="open",person="Stanislas Dehaene, Lionel Naccache",role="神经科学（GNW 理论奠基人）",date="2026-12-18",
+ quote="We close by stressing that, although the machine approximates the functional architecture of conscious processing, there are still key differences, in its anatomy and its sense of self, and in its lack of a body and of an enduring episodic memory, which warrant caution in drawing parallels with the human mind.",
+ zh="我们最后强调：尽管这台机器近似了意识加工的功能架构，但它在解剖结构、自我感，以及缺少身体和持久情景记忆方面，仍有关键差异，因此在与人类心智作类比时应当谨慎。",
+ src='Does Claude possess a conscious global workspace? A commentary on "Verbalizable Representations Form a Global Workspace in Language Models" (arXiv:2612.30393)',url="https://arxiv.org/abs/2612.30393",type="paper",status="原文核实（摘要）",archive="dehaene_naccache_2026.txt",accessed="2027-01-01",cites=["anth-jspace-2026","gwt","dehaene-2017"],schools=["con","beh"],
+ note="两位全局神经工作空间（GNW）理论核心提出者直接评述 Anthropic 的 J-space 论文，既肯定功能架构相似性，也强调解剖结构、自我感、具身性（行为主义维度）与持久情景记忆的关键差异。")
+n(id="orhan-dehaene-2026",cat="ai",stance="open",person="Pierre Orhan, Lionel Naccache, Stanislas Dehaene 等 8 人",role="认知神经科学（fMRI 预印本）",date="2026-12-23",
+ quote="During fMRI, while participants heard or read naturalistic stories, J-space activity predicted activation in a broad associative cortical network including angular gyrus and intraparietal cortex, prefrontal cortex and precuneus, regions expected to be at the core of the GNW. ... Across 24 recent models, greater expertise led to a larger J-space-to-brain correlation. Thus, recent LLMs incorporate a subframe analogous to the human GNW network.",
+ zh="在 fMRI 扫描中，受试者听或读自然故事时，J-space 活动能够预测一个广泛的联合皮层网络的激活，其中包括角回与顶内沟皮层、前额叶皮层和楔前叶——这些区域预期处于 GNW 的核心。……在 24 个近期模型中，模型能力越强，J-space 与大脑的相关就越大。因此，近期的大语言模型包含一个类似于人类 GNW 网络的子框架。",
+ src="Assessing consciousness during text processing: Neural correlates of the J-space in large language models (arXiv:2612.38943)",url="https://arxiv.org/abs/2612.38943",type="paper",status="原文核实（摘要）",archive="orhan_dehaene_2026.txt",accessed="2027-01-01",cites=["anth-jspace-2026","gwt","dehaene-naccache-2026"],schools=["con"],
+ note="该实验对比 24 个近期连接主义大模型与人类受试者听读自然故事时的 fMRI 脑活动，显示 J-space 活动能预测人类 GNW 核心皮层网络，但这仍属功能/表征对应，未直接证明现象意识。")
+n(id="phan-hendrycks-2026",cat="ethics",stance="open",person="Long Phan, Mantas Mazeika, Dan Hendrycks 等（Center for AI Safety）",role="AI 安全研究机构预印本",date="2026-12-15",
+ quote="Sentience engineering measures and controls these proposed functional properties, focusing on neutralization to reduce each property to negligible levels. If all such properties are neutralized, we would lack the main concrete reasons to believe that an AI system is conscious. ... Our results show that sentience engineering is tractable, offering a practical first step toward designing capable AIs without the functional basis for consciousness concerns or AI rights.",
+ zh="感受性工程测量并控制这些被提出的功能属性，重点是中和——把每一项属性降到可忽略的水平。如果所有这些属性都被中和，我们就缺少相信某个 AI 系统有意识的主要具体理由。……我们的结果表明，感受性工程是可行的，为设计出有能力、却不具备引发意识担忧或 AI 权利之功能基础的 AI，迈出了切实的第一步。",
+ src="Sentience Engineering: How to Stop Worrying About AI Consciousness (arXiv:2612.25026)",url="https://arxiv.org/abs/2612.25026",type="paper",status="原文核实（摘要）",archive="sentience_engineering_2026.txt",accessed="2027-01-01",cites=["butlin-2023","welfare-2024"],schools=["con","beh"],
+ note="美国人工智能安全中心（CAIS）提出“感受性工程”（Sentience Engineering），通过中和开源权重模型中与意识和情绪相关的功能性指标（同时保留能力），试图从工程上绕开 AI 权利滑坡与人工受苦风险。")
+n(id="lau-2026",cat="philosophy",stance="open",person="Hakwan Lau",role="意识神经科学（高阶理论学者）",date="2026-12-29",
+ quote="Stronger versions of biological naturalism resemble historical vitalist inferences that exceeded what the experiments established. ... if no relevant testable difference remains between humans and AI in such future scenarios, insisting that only humans are conscious may no longer reflect a meaningful scientific statement, but rather, merely the expression of a personal worldview.",
+ zh="较强版本的生物自然主义，类似于历史上超出实验所能确立范围的活力论推断。……如果在这类未来情景中，人类与 AI 之间不再剩下任何相关且可检验的差异，那么坚持只有人类有意识，可能就不再是一个有意义的科学陈述，而只是个人世界观的表达。",
+ src="Neo-Vitalist Intuitions About AI Consciousness (arXiv:2612.45740)",url="https://arxiv.org/abs/2612.45740",type="paper",status="原文核实（摘要）",archive="lau_2026.txt",accessed="2027-01-01",cites=["seth-block-tononi-2026","seth-bbs"],schools=["con","beh"],
+ note="该文批评强生物自然主义（认为意识必须依赖生物基质）类似历史上的活力论推断，指出主张者需要解释特定生物属性为何专门对主观体验不可或缺。")
+n(id="oneill-reid-2026",cat="ai",stance="na",person="James O'Neill, Fergal Reid（Fin AI Research）",role="预印本作者",date="2026-12-15",
+ quote="Because J-space is defined by its effect on future token logits, it may instead be a vocabulary-specific readout of a deeper shared representation. ... In ordinary prose on frozen Qwen2.5-72B, J is readable but inert at the token where the item is stored and sufficient only at the token where the name is produced. The tested J-space therefore redirects behavior only near its own output and, at the memory position, transfers no more than an equal-rank random subspace.",
+ zh="因为 J-space 是由其未来词元 logit 的效应来定义的，它也可能只是对更深一层共享表征、面向特定词表的读出。……在冻结的 Qwen2.5-72B 上的普通散文中，J 在条目被存储的那个词元处可读但不起作用，只有在名称被产出的那个词元处才充分。因此，被测的 J-space 只在靠近其自身输出处改变行为，而在记忆位置上，其传递效果不超过同等秩的随机子空间。",
+ src="Entity J-Space Is an Output Interface, Not the Consumer-Independent Code at the Memory Position (arXiv:2612.25419)",url="https://arxiv.org/abs/2612.25419",type="paper",status="原文核实（摘要）",archive="oneill_reid_2026.txt",accessed="2027-01-01",cites=["anth-jspace-2026","gwt"],schools=["con"],
+ note="该实验在 LateBind、OLMo-3 与 Qwen2.5-72B 上检验 J-space，提出被测 J-space 更像靠近词表输出的读出接口，而非记忆位置上独立于下游消费者的全局共享编码，直接构成对 J-space 全局工作空间解释的反证。")
+n(id="dabir-2026",cat="ai",stance="na",person="Arjun Dabir 等 6 人",role="预印本作者",date="2026-12-03",
+ quote="We find that representational availability appears early for information from the current and earlier context, while internally derived representations become available gradually. Causal relevance develops later, but workspace-like functional properties remain weak throughout training. These results show that availability, causal relevance, and function follow distinct developmental timelines.",
+ zh="我们发现：对当前及更早上下文中的信息，表征可用性出现得很早，而内部推导出的表征则逐渐变得可用。因果相关性发展得更晚，但类工作空间的功能属性在整个训练过程中都保持较弱。这些结果表明，可用性、因果相关性与功能遵循不同的发展时间线。",
+ src="Verbalizable Representations Emerge Before Workspace Functions in Language Models (arXiv:2612.06539)",url="https://arxiv.org/abs/2612.06539",type="paper",status="原文核实（摘要）",archive="dabir_2026.txt",accessed="2027-01-01",cites=["anth-jspace-2026","gwt"],schools=["con"],
+ note="作者在 Pythia 多个规模与预训练检查点上追踪 J-space，发现可言语化表征的可用性、因果相关性与类工作空间功能遵循不同时间线，且类工作空间功能在整个训练过程中都保持较弱。")
+n(id="lundqvist-herman-2026",cat="stance",stance="open",person="Mikael Lundqvist, Pawel Herman",role="神经科学与计算神经科学（Nature 来信）",date="2026-12-22",
+ quote="The debate over whether artificial intelligence might become conscious should consider the evolutionary and computational functions of consciousness. Compelling arguments have been put forward that current AI models lack consciousness and that it does not emerge from intelligence alone (A. K. Seth et al. Nature 658, 866–868; 2026). However, a functional perspective offers clues about whether future AI agents could become conscious.",
+ zh="关于人工智能是否可能变得有意识的争论，应当考虑意识的演化功能与计算功能。已有令人信服的论证认为，当前的 AI 模型没有意识，意识也不会仅从智能中涌现（A. K. Seth 等，Nature 658, 866–868; 2026）。然而，功能视角为未来的 AI 智能体是否可能变得有意识提供了线索。",
+ src="What is the function of consciousness? The answer could shape AI, Nature 660:1230",url="https://www.nature.com/articles/d41586-026-04185-7",type="paper",status="原文核实（公开导语；正文在付费墙后，本次未收录）",archive="lundqvist_herman_2026.txt",accessed="2027-01-01",cites=["seth-block-tononi-2026"],schools=["con","beh"],
+ note="此文为对 2026 年 10 月 Seth、Block、Tononi Nature 评论的公开来信回应，强调应从意识的演化与计算功能视角思考未来 AI Agent 是否有可能获得意识。正文在付费墙后，本条仅收录公开导语。")
+n(id="butlin-eleos-2026",cat="ethics",stance="open",person="Patrick Butlin, Derek Shiller, Robert Long（Eleos AI Research）",role="AI 福利研究机构评述",date="2026-12-30",
+ quote="Still, if the authors of the system card welfare sections have switched their focus away from trying to measure welfare, even conditional welfare, because of substantive doubts about the assumption that self-expressions can be trusted, it is a notable change, and one that might be worth highlighting and engaging with more clearly. ... Be forthright about the lack of welfare grounds assessment and work to fix it.",
+ zh="不过，如果系统卡福利章节的作者，因为对“自我表达可以信赖”这一假设存在实质性怀疑，而把关注点从试图测量福利——即便是有条件的福利——上移开，这是一个值得注意的变化，或许值得更清楚地加以标明并与之对话。……对缺乏福利依据评估这一点要坦率说明，并努力加以补救。",
+ src="Comments on Anthropic's Welfare Evaluations（Eleos AI Research）",url="https://blog.eleosai.org/p/comments-on-anthropics-welfare-evaluations",type="official",status="原文核实",archive="butlin_eleos_2026.txt",accessed="2027-01-01",cites=["anth-welfare","welfare-2024","butlin-2023"],schools=["con","beh"],
+ note="Eleos AI 系统审视了 Anthropic 自 Claude 4 以来 19 份系统卡中的模型福利章节，肯定其公开努力，同时批评其依赖模型自我表达的隐含假设，并呼吁正面推进“福利依据”（welfare grounds，即模型是否具备意识/道德受动者基础）评估。")
+n(id="nagel-wired-2026",cat="stance",stance="no",person="Thomas Nagel",role="纽约大学荣休哲学教授（《成为一只蝙蝠是什么感觉》作者）",date="2026-11-18",
+ quote="But the disposition of some philosophers to take seriously the question whether these things are conscious or might soon become conscious is just ridiculous. They are assuming that the physical substrate is irrelevant. ... Complicated data centers have absolutely nothing in common with the physical character of a nervous system. ... All they produce is language, and language by itself is not a natural manifestation of consciousness.",
+ zh="但有些哲学家认真对待“这些东西是否有意识、或是否很快会变得有意识”这一问题的倾向，简直荒谬。他们假定物理基质无关紧要。……复杂的数据中心与神经系统的物理特性毫无共同之处。……它们产出的只是语言，而语言本身并不是意识的自然表现。",
+ src="'Just Ridiculous': A Famed Philosopher Takes on AI Consciousness（WIRED 专访）",url="https://www.wired.com/story/just-ridiculous-a-famed-philosopher-takes-on-ai-consciousness/",type="interview",status="原文核实",archive="nagel_wired_2026.txt",accessed="2027-01-01",cites=["nagel-1974","suleyman-2025"],schools=["con","beh"],
+ note="现象意识经典文献《成为一只蝙蝠是什么感觉》（1974）作者 Thomas Nagel 在获 2026 年伯格鲁恩哲学与文化奖之际接受 WIRED 专访，直言把当前大模型意识当真“荒谬”，并赞同 Mustafa Suleyman 对“让人误以为 AI 有意识”风险的警告。上次 2026-12-01 更新未收录。")
+
 # 重新归类：澎湃文章降为普通来源
 R={"paper-lecture":"school","paper-three-paths":"school","hinton-2006":"school","nobel-2024":"school","turing-1950":"test","butlin-2026":"test","openai-jang-2025":"stance","cogitate":"theory","iit-pseudo":"theory","cogitate-2025":"theory","nyd-animal":"animal",
    "paper-brain-align":"ai","chalmers-2023":"ai","anth-introspection":"ai","opus4-bliss":"ai","folk-2024":"ai","lemoine-2022":"ai","paper-buddhism":"philosophy","nagel-1974":"define","chalmers-1995":"philosophy","iep-hard":"philosophy","searle":"philosophy"}
@@ -379,5 +426,5 @@ ids={x["id"] for x in E}
 for x in E:
     bad=[c for c in x["cites"] if c not in ids]; assert not bad,(x["id"],bad)
 exec(open("data/media.py",encoding="utf-8").read())
-json.dump({"topic":"AI 有意识吗？","updated":"2026-12-01","items":E,"media":M},open("data/evidence.json","w"),ensure_ascii=False,indent=1)
+json.dump({"topic":"AI 有意识吗？","updated":"2027-01-01","items":E,"media":M},open("data/evidence.json","w"),ensure_ascii=False,indent=1)
 print("round2",len(E),"items",len(M),"media")

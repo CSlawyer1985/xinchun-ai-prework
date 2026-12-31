@@ -1,0 +1,15 @@
+https://blog.eleosai.org/p/comments-on-anthropics-welfare-evaluations
+Accessed: 2027-01-01
+Title: Comments on Anthropic's Welfare Evaluations
+Authors: Patrick Butlin, Derek Shiller, Robert Long (Eleos AI Research)
+Date: 2026-12-30
+
+Verbatim excerpts (Introduction & Conclusion):
+While all major AI companies publish system cards alongside major model releases, only Anthropic includes sections that are explicitly concerned with model welfare. ... Given their prominence, we believe that these sections merit outside scrutiny. In this post, we review and comment on Anthropic's system card welfare sections. In particular, we comment on the purposes and scope of the evaluations reported in these sections and on a crucial assumption that underlies them.
+
+Still, if the authors of the system card welfare sections have switched their focus away from trying to measure welfare, even conditional welfare, because of substantive doubts about the assumption that self-expressions can be trusted, it is a notable change, and one that might be worth highlighting and engaging with more clearly. To the extent that these issues are open to investigation, we hope that the welfare team is engaging in trying to decipher how the model comes to express the attitudes it does and what that says about potentially welfare-relevant aspects of its mental life.
+
+Conclusion and recommendations:
+1. Prioritize clarity in system card welfare sections. ...
+2. Be forthright about the lack of welfare grounds assessment and work to fix it. To the extent that it is not currently possible to include welfare grounds assessments in system cards, the cards should acknowledge that limited information is available about this vitally important issue.
+3. Consider other means to inform the public about AI welfare research and stances. ...
