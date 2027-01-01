@@ -1,0 +1,14 @@
+https://www.wired.com/story/just-ridiculous-a-famed-philosopher-takes-on-ai-consciousness/
+Accessed: 2027-01-01
+Title: 'Just Ridiculous': A Famed Philosopher Takes on AI Consciousness
+Publication: WIRED (Steven Levy interview with Thomas Nagel)
+Date: 2026-11-18
+
+Verbatim excerpts from Q&A:
+THOMAS NAGEL: Like everyone, I'm tremendously impressed by the lifelikeness of these systems compared to the history of earlier AI. But the disposition of some philosophers to take seriously the question whether these things are conscious or might soon become conscious is just ridiculous. They are assuming that the physical substrate is irrelevant. They all think that the material conditions for consciousness can be given in functionalist terms.
+
+Functionalism is substrate-independent. It's more than likely that the truth is one which links physical processes and systems of certain kinds to mental phenomena. Complicated data centers have absolutely nothing in common with the physical character of a nervous system. We have strong reasons to believe that while there may be consciousness elsewhere in the universe, it would require the appearance of some kind of organism with something analogous to a nervous system.
+
+... in the case of AI, there is a very simple reason that the supposition that they might be conscious is ridiculous. All they produce is language, and language by itself is not a natural manifestation of consciousness.
+
+... I agree very much with Mustafa Suleyman that this is a very dangerous project that they are engaged in. These systems aren't conscious, but a lot of people are going to believe that they're conscious, and that's a very bad thing.

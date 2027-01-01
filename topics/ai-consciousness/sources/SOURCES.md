@@ -86,6 +86,15 @@
 | he-gwt-2026 | Diaoxuan He & Linqian Wu | Does the Workspace Do the Work? A Causal Protocol for Verifying Global-Workspace Computation in a Language Model (arXiv:2611.26018) | https://arxiv.org/abs/2611.26018 | 原文核实（摘要） | 2026-12-01 | gwt_causal.txt |
 | kwak-2026 | Haewoon Kwak | The science on AI consciousness must acknowledge uncertainty, Nature Correspondence | https://www.nature.com/articles/d41586-026-03822-5 | 原文核实（公开段落；其后在付费墙后） | 2026-12-01 | kwak2026.txt |
 | suleyman-202611 | Mustafa Suleyman | Los Angeles Times: Microsoft AI CEO warns industry against trying to build conscious machines（引其 2026-11-01 的 X 文章） | https://www.latimes.com/business/story/2026-11-01/if-we-say-ais-deserve-rights-it-could-start-to-believe-it-microsoft-ceo-says | 二手转引（洛杉矶时报；X 原文页本次返回 403） | 2026-12-01 | suleyman_202611.txt |
+| dehaene-naccache-2026 | Stanislas Dehaene, Lionel Naccache | Does Claude possess a conscious global workspace? A commentary on "Verbalizable Representations Form a Global Workspace in Language Models" (arXiv:2612.30393) | https://arxiv.org/abs/2612.30393 | 原文核实（摘要） | 2027-01-01 | dehaene_naccache_2026.txt |
+| orhan-dehaene-2026 | Pierre Orhan, Lionel Naccache, Stanislas Dehaene 等 8 人 | Assessing consciousness during text processing: Neural correlates of the J-space in large language models (arXiv:2612.38943) | https://arxiv.org/abs/2612.38943 | 原文核实（摘要） | 2027-01-01 | orhan_dehaene_2026.txt |
+| phan-hendrycks-2026 | Long Phan, Mantas Mazeika, Dan Hendrycks 等（Center for AI Safety） | Sentience Engineering: How to Stop Worrying About AI Consciousness (arXiv:2612.25026) | https://arxiv.org/abs/2612.25026 | 原文核实（摘要） | 2027-01-01 | sentience_engineering_2026.txt |
+| lau-2026 | Hakwan Lau | Neo-Vitalist Intuitions About AI Consciousness (arXiv:2612.45740) | https://arxiv.org/abs/2612.45740 | 原文核实（摘要） | 2027-01-01 | lau_2026.txt |
+| oneill-reid-2026 | James O'Neill, Fergal Reid（Fin AI Research） | Entity J-Space Is an Output Interface, Not the Consumer-Independent Code at the Memory Position (arXiv:2612.25419) | https://arxiv.org/abs/2612.25419 | 原文核实（摘要） | 2027-01-01 | oneill_reid_2026.txt |
+| dabir-2026 | Arjun Dabir 等 6 人 | Verbalizable Representations Emerge Before Workspace Functions in Language Models (arXiv:2612.06539) | https://arxiv.org/abs/2612.06539 | 原文核实（摘要） | 2027-01-01 | dabir_2026.txt |
+| lundqvist-herman-2026 | Mikael Lundqvist, Pawel Herman | What is the function of consciousness? The answer could shape AI, Nature 660:1230 | https://www.nature.com/articles/d41586-026-04185-7 | 原文核实（公开导语；正文在付费墙后，本次未收录） | 2027-01-01 | lundqvist_herman_2026.txt |
+| butlin-eleos-2026 | Patrick Butlin, Derek Shiller, Robert Long（Eleos AI Research） | Comments on Anthropic's Welfare Evaluations（Eleos AI Research） | https://blog.eleosai.org/p/comments-on-anthropics-welfare-evaluations | 原文核实 | 2027-01-01 | butlin_eleos_2026.txt |
+| nagel-wired-2026 | Thomas Nagel | 'Just Ridiculous': A Famed Philosopher Takes on AI Consciousness（WIRED 专访） | https://www.wired.com/story/just-ridiculous-a-famed-philosopher-takes-on-ai-consciousness/ | 原文核实 | 2027-01-01 | nagel_wired_2026.txt |
 
 ## 影音图像
 

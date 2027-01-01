@@ -1,0 +1,9 @@
+https://www.nature.com/articles/d41586-026-04185-7
+Accessed: 2027-01-01
+Nature Correspondence, 22 December 2026
+Authors: Mikael Lundqvist, Pawel Herman
+Citation shown on page: Nature 660, 1230 (2026)
+
+Public opening paragraph (body after this paragraph is behind the access wall; not archived):
+
+The debate over whether artificial intelligence might become conscious should consider the evolutionary and computational functions of consciousness. Compelling arguments have been put forward that current AI models lack consciousness and that it does not emerge from intelligence alone (A. K. Seth et al. Nature 658, 866–868; 2026). However, a functional perspective offers clues about whether future AI agents could become conscious.
